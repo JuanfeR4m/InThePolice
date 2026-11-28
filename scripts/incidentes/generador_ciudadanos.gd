@@ -109,12 +109,8 @@ func es_de_noche() -> bool:
 	var ambiente := get_tree().get_first_node_in_group("ambiente_noche")
 	if ambiente != null and ambiente.get("activa") == true:
 		return true
-	var partida := get_tree().get_first_node_in_group("partida")
-	if partida == null:
-		return false
-	var tiempo: float = partida.get("tiempo")
-	var noche_en: float = partida.get("noche_en")
-	return tiempo > 0.0 and tiempo < noche_en
+	var juego := get_tree().get_first_node_in_group("juego")
+	return juego != null and juego.es_noche()
 
 func ajustar_a_malla(mapa: RID, punto: Vector3) -> Vector3:
 	if hay_malla:

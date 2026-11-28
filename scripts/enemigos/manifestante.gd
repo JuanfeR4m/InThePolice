@@ -150,6 +150,7 @@ func _physics_process(delta):
 			huir(delta)
 
 	move_and_slide()
+	LimitesFeria.encerrar(self)
 
 
 

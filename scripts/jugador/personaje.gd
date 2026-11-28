@@ -99,6 +99,15 @@ func _physics_process(delta):
 		basis = Basis.looking_at(direction)
 
 	move_and_slide()
+	# Las puertas de la cerca están abiertas para los ciudadanos, pero el policía nunca sale de la feria
+	if LimitesFeria.encerrar(self):
+		# Se frenó contra la cerca: que no siga acumulando velocidad hacia afuera
+		if velocity.x == 0.0:
+			avance.x = 0.0
+			empuje.x = 0.0
+		if velocity.z == 0.0:
+			avance.z = 0.0
+			empuje.z = 0.0
 	var antes = estado
 	estado = elegir_estado()
 	if estado == Estado.RESOLVIENDO or estado == Estado.ARRASTRANDO:

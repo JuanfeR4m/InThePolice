@@ -9,9 +9,9 @@ const MINIMO_SALVADOS := 5
 const TOTAL_ADMINISTRATIVOS := 10
 
 
-@export var tiempo_limite = 180.0
+# El tiempo y las fases (día, noche, amanecer) los lleva SOLO el nodo Juego.
+# Partida decide cuándo se gana o se pierde y avisa al HUD.
 @export var metas = 0
-@export var noche_en = 80.0
 
 @export var sistema_sol: SistemaSol
 @export var hora_inicio = 9.0
@@ -22,16 +22,14 @@ static var intentos = 1
 static var mejor = 0.0
 
 var estado = Estado.JUGANDO
-var tiempo = 0.0
 var hechas = 0
-var noche_avisada = false
+var _juego_conectado = false
 var motivo_fin := ""
 var hud = null
 var generador_incidentes = null
 
 
 func _ready():
-	tiempo = tiempo_limite
 	print("intento ", intentos, " · mejor tiempo ", snappedf(mejor, 0.01))
 
 
@@ -39,7 +37,7 @@ func _physics_process(delta):
 	if estado != Estado.JUGANDO:
 		return
 
-	tiempo = maxf(tiempo - delta, 0.0)
+	conectar_juego()
 	actualizar_sol()
 	sincronizar_hud()
 	conectar_ira()
@@ -48,24 +46,30 @@ func _physics_process(delta):
 	if estado != Estado.JUGANDO:
 		return
 
-	if not noche_avisada and tiempo < noche_en:
-		noche_avisada = true
-		print("cae la noche")
 
-	if tiempo <= 0.001:
-		ganar()
+# Cuando Juego se queda sin tiempo (terminó el amanecer) se gana
+func conectar_juego():
+	if _juego_conectado:
+		return
+	var j = _juego()
+	if j == null:
+		return
+	_juego_conectado = true
+	j.tiempo_agotado.connect(ganar)
 
 
 func actualizar_sol():
-	if sistema_sol == null:
+	var j = _juego()
+	if sistema_sol == null or j == null:
 		return
-	var transcurrido = tiempo_limite - tiempo
-	var dia = tiempo_limite - noche_en
+	var t = j.transcurrido
 	var hora
-	if transcurrido < dia:
-		hora = lerpf(hora_inicio, hora_atardecer, transcurrido / dia)
+	if j.fase == Juego.Fase.DIA:
+		hora = lerpf(hora_inicio, hora_atardecer, t / j.duracion_dia)
+	elif j.fase == Juego.Fase.NOCHE:
+		hora = lerpf(hora_atardecer, hora_fin, (t - j.duracion_dia) / j.duracion_noche)
 	else:
-		hora = lerpf(hora_atardecer, hora_fin, (transcurrido - dia) / noche_en)
+		hora = hora_fin   # amanecer: el cielo se queda como al final de la noche
 	sistema_sol.ciclo.hora = hora
 
 
@@ -93,12 +97,15 @@ func perder(motivo: String):
 
 
 func sincronizar_hud():
+	var j = _juego()
 	if hud == null:
 		hud = get_tree().get_first_node_in_group("hud")
 		if hud == null:
 			return
-		hud.tiempo_total = tiempo_limite
-	hud.tiempo = tiempo
+		if j != null:
+			hud.tiempo_total = j.duracion_dia + j.duracion_noche + j.duracion_amanecer
+	if j != null:
+		hud.tiempo = j.tiempo_restante
 
 
 func conectar_ira():
@@ -121,7 +128,7 @@ func _al_cambiar_ira(valor):
 func revisar_administrativos():
 	var j = _juego()
 	if j != null and j.administrativos < MINIMO_SALVADOS:
-		perder("Se perdieron 6 administrativos")
+		perder("Se perdieron demasiados administrativos")
 
 
 func revisar_jugadores():
@@ -138,6 +145,11 @@ func _juego():
 	return get_tree().get_first_node_in_group("juego")
 
 
+func _tiempo_usado() -> float:
+	var j = _juego()
+	return j.transcurrido if j != null else 0.0
+
+
 func terminar(nuevo, texto):
 	if estado != Estado.JUGANDO:
 		return
@@ -146,7 +158,7 @@ func terminar(nuevo, texto):
 	print("fin: ", Estado.keys()[estado], " cuadro ",
 		Engine.get_physics_frames(), " (", texto, ")")
 	get_tree().paused = true
-	var usado = tiempo_limite - tiempo
+	var usado = _tiempo_usado()
 	if estado == Estado.GANO and (mejor == 0.0 or usado < mejor):
 		mejor = usado
 	_sonido_fin()

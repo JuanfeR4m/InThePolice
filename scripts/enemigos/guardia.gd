@@ -63,6 +63,7 @@ func _physics_process(delta):
 				frenar()
 
 	move_and_slide()
+	LimitesFeria.encerrar(self)
 
 
 ## Persigue al policía de pie más cercano (antes era siempre el jugador 1)

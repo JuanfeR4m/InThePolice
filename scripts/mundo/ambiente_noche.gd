@@ -43,7 +43,7 @@ const ESCENA_POLVO := preload("res://escenas/efectos/polvo.tscn")
 
 var activa := false
 var _t := 0.0
-var _partida: Node
+var _juego: Node
 # cada luz: [OmniLight3D, energia_base, fase, amplitud]
 var _luces: Array = []
 
@@ -78,7 +78,7 @@ func _ready() -> void:
 		fuegos = get_node_or_null("Fuegos") as Node3D
 	if basura == null:
 		basura = get_node_or_null("Basura") as Node3D
-	_partida = get_tree().get_first_node_in_group("partida")
+	_juego = get_tree().get_first_node_in_group("juego")
 	if sistema_sol != null:
 		sistema_sol.cambio_noche.connect(_on_cambio_noche)
 	if parque == null:
@@ -88,10 +88,10 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	# La noche empieza cuando a la Partida le quedan "noche_en" segundos
-	if activa or _partida == null:
+	# La noche empieza cuando el reloj único (Juego) pasa a la fase NOCHE
+	if activa or _juego == null:
 		return
-	if _partida.tiempo > 0.0 and _partida.tiempo < _partida.noche_en:
+	if _juego.es_noche():
 		iniciar_noche()
 
 

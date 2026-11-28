@@ -156,15 +156,15 @@ transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 15, 0, 20)
 gizmo_extents = 1.0
 
 [node name="Entrada2" type="Marker3D" parent="PuntosCiudadanos" unique_id=1864387530]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -1.6798286)
 gizmo_extents = 1.0
 
 [node name="Entrada3" type="Marker3D" parent="PuntosCiudadanos" unique_id=1070046695]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.933922, 0, -3.2331772)
 gizmo_extents = 1.0
 
 [node name="Entrada4" type="Marker3D" parent="PuntosCiudadanos" unique_id=2045849592]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43636322, 0, 24.350452)
 gizmo_extents = 1.0
 
 [node name="Entrada5" type="Marker3D" parent="PuntosCiudadanos" unique_id=1153251058]

@@ -66,12 +66,8 @@ func es_de_noche() -> bool:
 	var ambiente := get_tree().get_first_node_in_group("ambiente_noche")
 	if ambiente != null and ambiente.get("activa") == true:
 		return true
-	var partida := get_tree().get_first_node_in_group("partida")
-	if partida == null:
-		return false
-	var tiempo: float = partida.get("tiempo")
-	var noche_en: float = partida.get("noche_en")
-	return tiempo > 0.0 and tiempo < noche_en
+	var juego := get_tree().get_first_node_in_group("juego")
+	return juego != null and juego.es_noche()
 
 
 func procesar_ataques(delta: float) -> void:
@@ -158,7 +154,7 @@ func elegir_ladron() -> void:
 	var candidatos: Array[Ciudadano] = []
 	for nodo in get_tree().get_nodes_in_group("ciudadanos"):
 		var c := nodo as Ciudadano
-		if c == null or not c.disponible():
+		if c == null or not c.disponible() or not c.esta_dentro_de_feria():
 			continue
 		
 		for j in jugadores:
@@ -211,8 +207,14 @@ func sobre_malla(posicion: Vector3) -> Vector3:
 	var cercano := NavigationServer3D.map_get_closest_point(mapa, posicion)
 	return Vector3(cercano.x, posicion.y, cercano.z)
 
+## Punto de pelea siempre DENTRO de la cerca y con espacio para peleadores y curiosos.
+## Se limita antes y después de pegarlo a la malla (la malla llega hasta la calle, afuera de la cerca).
+func dentro_de_la_feria(posicion: Vector3) -> Vector3:
+	var punto := LimitesFeria.limitar(posicion, LimitesFeria.MARGEN_PELEA)
+	return LimitesFeria.limitar(sobre_malla(punto), LimitesFeria.MARGEN_PELEA)
+
 func crear_incidente(posicion: Vector3, llave: Variant) -> void:
-	posicion = sobre_malla(posicion)
+	posicion = dentro_de_la_feria(posicion)
 	var incidente: IncidentePresionado = escena_incidente.instantiate()
 	incidente.modo = elegir_modo()
 	incidente.resuelto.connect(_on_incidente_resuelto)
@@ -226,7 +228,8 @@ func posicion_espontanea() -> Vector3:
 	var libres: Array[Ciudadano] = []
 	for nodo in get_tree().get_nodes_in_group("ciudadanos"):
 		var c := nodo as Ciudadano
-		if c != null and c.disponible():
+		# Solo pelea quien ya entró a la feria (los que vienen caminando desde la calle no)
+		if c != null and c.disponible() and c.esta_dentro_de_feria():
 			libres.append(c)
 	if libres.size() < 2:
 		return Vector3.INF

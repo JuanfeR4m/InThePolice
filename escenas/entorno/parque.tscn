@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://escenas/escenario/parque/banca.tscn" id="banca"]
 [ext_resource type="PackedScene" path="res://escenas/entorno/parque_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://escenas/entorno/alrededores.tscn" id="alrededores"]
 [ext_resource type="PackedScene" path="res://escenas/escenario/parque/atracciones/bumper_cars_ring.tscn" id="bumper_cars_ring"]
 [ext_resource type="PackedScene" path="res://escenas/escenario/parque/caneca.tscn" id="caneca"]
 [ext_resource type="PackedScene" path="res://escenas/escenario/parque/atracciones/carousel_horse_ride.tscn" id="carousel_horse_ride"]
@@ -27,6 +28,8 @@
 [node name="Parque" type="Node3D" unique_id=2046046618]
 
 [node name="Base" parent="." unique_id=1633674982 instance=ExtResource("base")]
+
+[node name="Alrededores" parent="." instance=ExtResource("alrededores")]
 
 [node name="Entradas" type="Node3D" parent="." unique_id=1992294972]
 

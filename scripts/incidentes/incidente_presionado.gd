@@ -133,11 +133,12 @@ func indice_libre(lista: Array) -> int:
 
 func posicion_puesto(i: int) -> Vector3:
 	var angulo := TAU * i / PELEADORES
-	return global_position + Vector3(cos(angulo), 0.0, sin(angulo)) * RADIO_FORMACION
+	# Aunque el centro esté cerca de la cerca, los peleadores nunca se paran afuera
+	return LimitesFeria.limitar(global_position + Vector3(cos(angulo), 0.0, sin(angulo)) * RADIO_FORMACION, 0.8)
 
 func posicion_mirar(i: int) -> Vector3:
 	var angulo := PI / 2.0 + TAU * i / CURIOSOS
-	return global_position + Vector3(cos(angulo), 0.0, sin(angulo)) * DISTANCIA_MIRAR
+	return LimitesFeria.limitar(global_position + Vector3(cos(angulo), 0.0, sin(angulo)) * DISTANCIA_MIRAR, 0.8)
 
 func indice_cercano(c: Node3D) -> int:
 	var mejor := -1
@@ -160,7 +161,7 @@ func acepta_peleador(c: Node3D) -> bool:
 		and c.global_position.distance_to(global_position) <= RADIO_RECLUTAR
 
 func acepta_curioso(c: Node3D) -> bool:
-	return iniciado and indice_libre(puestos_curiosos) != -1 \
+	return iniciado and indice_libre(puestos_curiosos) != -1 and esta_en_feria(c) \
 		and c.global_position.distance_to(global_position) <= RADIO_CURIOSOS
 
 func inscribir_peleador(c: Node3D) -> bool:
@@ -213,7 +214,7 @@ func reclutar() -> void:
 	# La pelea ya empezó: unos ciudadanos cercanos van a mirar, los demás se alejan
 	var cercanos: Array[Node3D] = []
 	for c in get_tree().get_nodes_in_group("ciudadanos"):
-		if c.has_method("disponible") and c.disponible() \
+		if c.has_method("disponible") and c.disponible() and esta_en_feria(c) \
 		and c.global_position.distance_to(global_position) <= RADIO_CURIOSOS:
 			cercanos.append(c)
 	ordenar_por_cercania(cercanos)
