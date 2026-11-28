@@ -100,52 +100,52 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42389822, -1.2330494, -4.1
 [node name="Atracciones" type="Node3D" parent="." unique_id=217635381]
 
 [node name="ferris_wheel_1" parent="Atracciones" unique_id=1912055829 instance=ExtResource("ferris_wheel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42)
 
 [node name="carousel_horse_ride_1" parent="Atracciones" unique_id=1047542929 instance=ExtResource("carousel_horse_ride")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0, -42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -41)
 
 [node name="bumper_cars_ring_1" parent="Atracciones" unique_id=40277367 instance=ExtResource("bumper_cars_ring")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, -42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -41)
 
 [node name="spinning_teacups_1" parent="Atracciones" unique_id=111362437 instance=ExtResource("spinning_teacups")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 0, 5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, 5)
 
 [node name="haunted_house_1" parent="Atracciones" unique_id=1391508650 instance=ExtResource("haunted_house")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 0, -18)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, -18)
 
 [node name="swing_chair_ride_1" parent="Atracciones" unique_id=974477895 instance=ExtResource("swing_chair_ride")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 0, 28)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42, 0, 28)
 
 [node name="pirate_ship_swing_1" parent="Atracciones" unique_id=247393753 instance=ExtResource("pirate_ship_swing")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -5)
 
 [node name="drop_tower_1" parent="Atracciones" unique_id=624956756 instance=ExtResource("drop_tower")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, 15)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, 15)
 
 [node name="free_fall_arm_ride_1" parent="Atracciones" unique_id=289823717 instance=ExtResource("free_fall_arm_ride")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -25)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -25)
 
 [node name="roller_coaster_track_1" parent="Atracciones" unique_id=358369635 instance=ExtResource("roller_coaster_track")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 48)
-
-[node name="coaster_car_1" parent="Atracciones" unique_id=923967618 instance=ExtResource("coaster_car")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 44)
 
+[node name="coaster_car_1" parent="Atracciones" unique_id=923967618 instance=ExtResource("coaster_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
+
 [node name="kiddie_train_1" parent="Atracciones" unique_id=1659135027 instance=ExtResource("kiddie_train")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, 40)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, 38)
 
 [node name="log_flume_boat_1" parent="Atracciones" unique_id=563885396 instance=ExtResource("log_flume_boat")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, 40)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, 38)
 
 [node name="letrero_1" parent="Atracciones" unique_id=2120850710 instance=ExtResource("letrero")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -37)
 
 [node name="letrero_2" parent="Atracciones" unique_id=910484603 instance=ExtResource("letrero")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -37)
 
 [node name="letrero_3" parent="Atracciones" unique_id=1084469857 instance=ExtResource("letrero")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, 5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0, 5)
 
 [node name="letrero_4" parent="Atracciones" unique_id=1053559821 instance=ExtResource("letrero")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, -5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0, -5)
