@@ -26,8 +26,14 @@ transform = Transform3D(-0.9063078, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, -0.9
 [node name="Modelo" parent="Escenario/Personaje" index="5" unique_id=1292492849]
 transform = Transform3D(-1.6080735, 0, 2.0430627, 0, 2.6, 0, -2.0430627, 0, -1.6080735, -6.526461, 0.41585398, 0.46916592)
 
+[node name="Aro" parent="Escenario/Personaje" index="7" unique_id=863136210]
+visible = false
+
 [node name="Personaje2" parent="Escenario" unique_id=1463013495 instance=ExtResource("2_8qhkl")]
 transform = Transform3D(-0.9871119, 0, -0.16003135, 0, 1, 0, 0.16003135, 0, -0.9871119, -0.3755262, 0, 0.7451031)
+
+[node name="Aro" parent="Escenario/Personaje2" index="6" unique_id=1961462934]
+visible = false
 
 [node name="EstacionPolicia" parent="Escenario" unique_id=1451237788 instance=ExtResource("4_msw0b")]
 
