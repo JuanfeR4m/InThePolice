@@ -60,6 +60,7 @@ var lado_flanqueo = 1.0
 var listo = false
 var usa_malla = false
 var quiere_moverse = false
+var reglas: ReglasEnemigoDia
 
 @onready var anim = $Modelo/AnimationPlayer
 var agente: NavigationAgent3D
@@ -68,6 +69,9 @@ var agente: NavigationAgent3D
 func _ready():
 	add_to_group(GRUPO)
 	add_to_group("enemigos_de_dia")   # se van al caer la noche (AmbienteNoche)
+	# Sigue las mismas reglas que los ciudadanos: Ira, empujón y noche
+	reglas = ReglasEnemigoDia.new()
+	add_child(reglas)
 	origen = global_position
 	destino_azar = origen
 	vida_max = vida
@@ -115,6 +119,12 @@ func _physics_process(delta):
 
 	quiere_moverse = false
 	velocity += get_gravity() * delta
+	if reglas.volando:
+		# El empujón de un policía lo tiene volando: ni persigue ni ataca
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
 	reloj = maxf(reloj - delta, 0.0)
 
 	
@@ -394,6 +404,7 @@ func ajustar_a_malla(p: Vector3) -> Vector3:
 func ir_a(destino, vel = -1.0):
 	if vel < 0.0:
 		vel = rapidez
+	vel *= reglas.factor_velocidad()   # más Ira, más rápido
 	var dir: Vector3
 	if usa_malla:
 		var p = ajustar_a_malla(destino)

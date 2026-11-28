@@ -77,12 +77,24 @@ func _aplicar_patada():
 			c.recibir_empujon_nocturno(pj.global_position)
 		elif c.recibir_empujon(pj.global_position):
 			pateo_a_alguien = true
+	_empujar_enemigos_de_dia()
 	_empujar_companero(es_noche)
 	if pateo_a_alguien:
 		marcado = true
 		var generador = pj.get_parent().get_node_or_null("GeneradorIncidentes")
 		if generador != null:
 			generador.cambiar_ira(ira_por_patada)
+
+
+## La patada también echa para atrás al Guardia y al Manifestante (como a un ciudadano)
+func _empujar_enemigos_de_dia():
+	for nodo in get_tree().get_nodes_in_group("enemigos_de_dia"):
+		if nodo.get("reglas") == null:
+			continue
+		var d = Vector2(nodo.global_position.x - pj.global_position.x,
+				nodo.global_position.z - pj.global_position.z).length()
+		if d <= radio_patada:
+			nodo.reglas.empujar(pj.global_position)
 
 
 func _empujar_companero(es_noche):

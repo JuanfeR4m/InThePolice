@@ -134,7 +134,11 @@ func iniciar_noche() -> void:
 ## El Guardia y el Manifestante de prueba (los que golpean al policía) desaparecen al caer la noche
 func _despedir_enemigos_de_dia() -> void:
 	for n in get_tree().get_nodes_in_group("enemigos_de_dia"):
-		n.queue_free()
+		# Se van corriendo (como los ciudadanos) y luego desaparecen
+		if n.get("reglas") != null:
+			n.reglas.despedirse()
+		else:
+			n.queue_free()
 
 ## Elige `cantidad_a_defender` ciudadanos al azar (primero los que están libres, sin pelea ni robo)
 func _marcar_a_defender() -> void:
