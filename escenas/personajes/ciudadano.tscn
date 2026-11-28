@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bjekt0e1nvewt"]
+[gd_scene format=3 uid="uid://bwgc6qcgasp0n"]
 
 [ext_resource type="Script" uid="uid://bqarkse6nhueg" path="res://scripts/enemigos/ciudadano.gd" id="1_umigy"]
 [ext_resource type="PackedScene" uid="uid://kt8lkvi5bed1" path="res://assets/modelos_kenney/GLB format/character-male-d.glb" id="2_k0uig"]
@@ -21,10 +21,9 @@ transform = Transform3D(-2.6, 0, -2.2729921e-07, 0, 2.6, 0, 2.2729921e-07, 0, -2
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=321535746]
 path_desired_distance = 0.5
 target_desired_distance = 0.5
-radius = 0.6
 avoidance_enabled = true
+radius = 0.6
 neighbor_distance = 8.0
-max_neighbors = 10
 time_horizon_agents = 2.5
 time_horizon_obstacles = 0.5
 max_speed = 4.0
