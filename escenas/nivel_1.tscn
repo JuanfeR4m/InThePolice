@@ -92,6 +92,8 @@ script = ExtResource("14_vpnp5")
 escenas = Array[PackedScene]([ExtResource("ciud_borracho"), ExtResource("ciud_ladron"), ExtResource("ciud_periodista"), ExtResource("ciud_miedoso"), ExtResource("ciud_curioso"), ExtResource("ciud_conflictivo"), ExtResource("ciud_manifestante"), ExtResource("ciud_tonto")])
 puntos = NodePath("../PuntosCiudadanos")
 centro = NodePath("../Centro")
+maximo = 13
+maximo_noche = 35
 
 [node name="Timer" type="Timer" parent="GeneradorCiudadanos" unique_id=2049156252]
 wait_time = 0.5
@@ -204,6 +206,7 @@ gizmo_extents = 1.0
 
 [node name="AmbienteNoche" parent="." unique_id=1646390021 instance=ExtResource("17_c6c8x")]
 vista_previa = true
+cantidad_a_defender = 6
 
 [node name="Node2D" type="Node2D" parent="." unique_id=437779903]
 

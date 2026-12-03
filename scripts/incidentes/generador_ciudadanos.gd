@@ -3,6 +3,7 @@ extends Node
 
 const GRUPO_CIUDADANOS := "ciudadanos"
 const GRUPO_JUGADOR := "jugador"
+const GRUPO_PROTEGER := "proteger"   # los que toca cuidar: no cuentan para el máximo
 const DISTANCIA_LIBRE := 1.5
 const DISTANCIA_JUGADOR := 4.0
 const INTENTOS := 15
@@ -33,6 +34,7 @@ const RAPIDEZ_MAX := 2.5
 @export var objetivo: Node3D
 @export var inicial := 25
 @export var maximo := 30
+@export var maximo_noche := 30   # gente que debe haber de noche, sin contar los que toca cuidar
 
 @export var lado_feria := 13.0
 
@@ -57,13 +59,26 @@ func _ready() -> void:
 func _on_timer_timeout() -> void:
 	if escenas.is_empty() or puntos == null or centro == null:
 		return
-	if get_tree().get_nodes_in_group(GRUPO_CIUDADANOS).size() >= maximo:
+	var noche := es_de_noche()
+	var tope := maximo_noche if noche else maximo
+	var faltan := tope - contar_sin_proteger()
+	if faltan <= 0:
 		return
-	var punto := punto_libre()
-	if punto == null:
-		return
+	# De día entra uno por vez; de noche se llena de una hasta el máximo
+	var por_crear := faltan if noche else 1
 	var mapa := centro.get_world_3d().navigation_map
-	crear(ajustar_a_malla(mapa, punto.global_position), ajustar_a_malla(mapa, entrada_al_azar()))
+	for i in por_crear:
+		var punto := punto_libre()
+		if punto == null:
+			return   # no hay marcadores libres: se completa en el siguiente turno
+		crear(ajustar_a_malla(mapa, punto.global_position), ajustar_a_malla(mapa, entrada_al_azar()))
+
+func contar_sin_proteger() -> int:
+	var total := 0
+	for nodo in get_tree().get_nodes_in_group(GRUPO_CIUDADANOS):
+		if not nodo.is_in_group(GRUPO_PROTEGER):
+			total += 1
+	return total
 
 func crear(posicion: Vector3, destino: Vector3) -> void:
 	var ciudadano: Ciudadano = elegir_escena().instantiate()

@@ -5,8 +5,8 @@ enum Estado { JUGANDO, GANO, PERDIO }
 const PANTALLA_FIN := preload("res://scripts/mundo/fin_partida.gd")
 const ESCENA_MENU := "res://escenas/main.tscn"
 
-const MINIMO_SALVADOS := 5
-const TOTAL_ADMINISTRATIVOS := 10
+const MINIMO_SALVADOS := 3
+const TOTAL_ADMINISTRATIVOS := 6
 
 
 # El tiempo y las fases (día, noche, amanecer) los lleva SOLO el nodo Juego.

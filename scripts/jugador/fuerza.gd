@@ -4,14 +4,12 @@ enum Estado { LISTA, ACTIVA, RECARGA }
 
 @export var tecla = "fuerza"
 @export var duracion = 0.4
-@export var recarga = 3.0
-@export var es_de_dia = true   # ya no se usa: ahora se pregunta a AmbienteNoche
+@export var recarga = 1.0
+@export var es_de_dia = true   
 @export var radio_patada = 2.5
-@export var ira_por_patada = 15
+@export var ira_por_patada = 5
 @export_group("Empujar a otros")
-## De noche la patada también alcanza a los administrativos (les quita 1 golpe de vida)
 @export var empujar_administrativos = true
-## La patada también empuja al otro jugador (de día solo lo empuja; de noche además le quita vida)
 @export var empujar_companero = true
 @export var danio_empujon_noche = 1
 @export var fuerza_empuje_companero = 9.0
@@ -25,6 +23,10 @@ var marcado = false
 
 func _physics_process(delta):
 	tiempo -= delta
+	# El personaje brilla cuando el empujón está listo
+	pj.poner_brillo(estado == Estado.LISTA and puede())
+	if Input.is_action_just_pressed(tecla) and not pj.desmayado:
+		_empujar_agarrado()
 	match estado:
 		Estado.LISTA:
 			if Input.is_action_just_pressed(tecla) and puede():
@@ -35,6 +37,26 @@ func _physics_process(delta):
 		Estado.RECARGA:
 			if tiempo <= 0.001:
 				estado = Estado.LISTA
+
+## Si está cargando a un ciudadano, la tecla de empujar lo suelta de una vez y lo empuja
+## (aunque la patada esté en recarga).
+func _empujar_agarrado():
+	var inter = pj.get_node_or_null("Interactuar")
+	if inter == null or inter.agarrado == null:
+		return
+	var c: Ciudadano = inter.soltar_para_empujar()
+	if not is_instance_valid(c):
+		return
+	var ambiente = get_tree().get_first_node_in_group("ambiente_noche")
+	var es_noche = ambiente != null and ambiente.get("activa") == true
+	if es_noche and (empujar_administrativos or not c.es_administrativo):
+		c.recibir_empujon_nocturno(pj.global_position)
+	elif c.recibir_empujon(pj.global_position) and not c.es_administrativo and not es_noche:
+		# De día, empujar a un ciudadano sube la Ira (igual que la patada); a un administrativo no
+		marcado = true
+		var generador = pj.get_parent().get_node_or_null("GeneradorIncidentes")
+		if generador != null:
+			generador.cambiar_ira(ira_por_patada)
 
 func puede():
 	return pj.is_on_floor() and not pj.desmayado
@@ -55,23 +77,16 @@ func terminar():
 	print("termina: ", tecla)
 
 
-## De noche: empuja a TODO el que esté cerca; cada empujón lo tumba y le resta vida.
+## Empuja a UN solo ciudadano: el más cercano dentro del radio.
+## De noche: lo tumba y le resta vida.
 ## De día: patear a un ciudadano sube la Ira.
 ## En ambos casos empuja también al otro jugador si está cerca.
 func _aplicar_patada():
 	var ambiente = get_tree().get_first_node_in_group("ambiente_noche")
 	var es_noche = ambiente != null and ambiente.get("activa") == true
 	var pateo_a_alguien = false
-	for nodo in get_tree().get_nodes_in_group("ciudadanos"):
-		var c = nodo as Ciudadano
-		if c == null:
-			continue
-		if c.es_administrativo and not (es_noche and empujar_administrativos):
-			continue
-		var d = Vector2(c.global_position.x - pj.global_position.x,
-				c.global_position.z - pj.global_position.z).length()
-		if d > radio_patada:
-			continue
+	var c = _ciudadano_mas_cercano(es_noche)
+	if c != null:
 		if es_noche:
 			# Cada patada tumba al ciudadano y le resta vida (ver ciudadano.recibir_empujon_nocturno)
 			c.recibir_empujon_nocturno(pj.global_position)
@@ -84,6 +99,24 @@ func _aplicar_patada():
 		var generador = pj.get_parent().get_node_or_null("GeneradorIncidentes")
 		if generador != null:
 			generador.cambiar_ira(ira_por_patada)
+
+
+## Solo el ciudadano más cercano dentro del radio (ignora los que ya están en el piso)
+func _ciudadano_mas_cercano(es_noche) -> Ciudadano:
+	var mejor: Ciudadano = null
+	var menor = radio_patada
+	for nodo in get_tree().get_nodes_in_group("ciudadanos"):
+		var c = nodo as Ciudadano
+		if c == null or c.empujado or c.caido:
+			continue
+		if c.es_administrativo and not (es_noche and empujar_administrativos):
+			continue
+		var d = Vector2(c.global_position.x - pj.global_position.x,
+				c.global_position.z - pj.global_position.z).length()
+		if d <= menor:
+			menor = d
+			mejor = c
+	return mejor
 
 
 ## La patada también echa para atrás al Guardia y al Manifestante (como a un ciudadano)

@@ -42,7 +42,7 @@ region = Rect2(512, 340, 256, 170)
 [sub_resource type="SpriteFrames" id="Frames"]
 animations = [{
 "frames": [{
-"duration": 1.0,
+"duration": 0.4,
 "texture": SubResource("Atlas_0")
 }, {
 "duration": 1.0,
@@ -71,13 +71,14 @@ animations = [{
 }],
 "loop": 1,
 "name": &"default",
-"speed": 6.0
+"speed": 8.0
 }]
 
 [node name="Pelea" type="Node3D" unique_id=1837389761]
 script = ExtResource("2_pelea")
 
 [node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="." unique_id=1942391808]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 pixel_size = 0.008
 billboard = 1
 no_depth_test = true

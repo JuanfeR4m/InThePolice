@@ -64,8 +64,9 @@ const COLOR_VIDA_LLENA := Color("5FB88B")
 const COLOR_VIDA_BAJA := Color("D63A3A")
 const COLOR_VIDA_VACIA := Color(0.28, 0.3, 0.42)
 const DISTANCIA_AGARRE := 1.0
-const SEGUIMIENTO_AGARRE := 8.0
-const DISTANCIA_SOLTAR := 3.0
+const SEGUIMIENTO_AGARRE := 20.0   # cuánto corrige la distancia al policía (más = pegado)
+const VEL_MAX_LLEVADO := 12.0      # tope de velocidad mientras lo llevan
+const DISTANCIA_SOLTAR := 4.0
 const ANIM_VOLANDO := "fall"
 const ANIM_CAIDO := "die"
 const ANIM_LEVANTARSE := "sit"
@@ -253,7 +254,8 @@ func _physics_process(delta: float) -> void:
 	var pedida := Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
 	_encerrar_en_feria()
-	_revisar_atasco(delta, pedida)
+	if not is_instance_valid(agarrado_por):
+		_revisar_atasco(delta, pedida)   # llevado a cuestas no cuenta como atasco
 	_actualizar_tinte_ira()
 	_actualizar_animacion()
 
@@ -679,8 +681,16 @@ func puede_ser_agarrado() -> bool:
 
 func ser_agarrado(policia: Node3D) -> void:
 	agarrado_por = policia
+	# Policía y ciudadano no chocan entre sí mientras lo lleva: antes el policía empujaba
+	# al ciudadano contra sí mismo y se trababan (el ciudadano "se quedaba ahí")
+	if policia is PhysicsBody3D:
+		add_collision_exception_with(policia)
+		(policia as PhysicsBody3D).add_collision_exception_with(self)
 
 func soltar() -> void:
+	if is_instance_valid(agarrado_por) and agarrado_por is PhysicsBody3D:
+		remove_collision_exception_with(agarrado_por)
+		(agarrado_por as PhysicsBody3D).remove_collision_exception_with(self)
 	agarrado_por = null
 	estado = Estado.IDLE
 
@@ -690,8 +700,16 @@ func _ser_llevado() -> void:
 		return
 	var destino := agarrado_por.global_position - agarrado_por.global_basis.z * DISTANCIA_AGARRE
 	var falta := destino - global_position
-	velocity.x = falta.x * SEGUIMIENTO_AGARRE
-	velocity.z = falta.z * SEGUIMIENTO_AGARRE
+	falta.y = 0.0
+	# Se mueve a la misma velocidad que el policía (sin retraso) y corrige lo que falte
+	var v := falta * SEGUIMIENTO_AGARRE
+	if "velocity" in agarrado_por:
+		var del_policia: Vector3 = agarrado_por.velocity
+		v += Vector3(del_policia.x, 0.0, del_policia.z)
+	if v.length() > VEL_MAX_LLEVADO:
+		v = v.normalized() * VEL_MAX_LLEVADO
+	velocity.x = v.x
+	velocity.z = v.z
 	mirar(agarrado_por.global_position)
 
 func _estar_caido(delta: float) -> void:

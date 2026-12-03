@@ -5,26 +5,27 @@ const SALTO := 0.08
 const VELOCIDAD := 5.0
 const BAJADA := 0.12
 const SIMBOLOS := ["o", "o", "+", "+", "/", ""]
-const ACCIONES := ["MANTÉN", "ESPICHA x12", "MANTENGAN\nLOS DOS", "ESPICHEN\nLOS DOS x12", "ALTERNEN x12", ""]
+const ACCIONES := ["MANTÉN", "PRESIONA x12", "MANTENGAN\nLOS DOS", "PRESIONEN\nLOS DOS x12", "ALTERNEN x12", ""]
+# Índice 1 = jugador 1 (E), índice 2 = jugador 2 (ENTER)
 const NOMBRES := ["", "E", "ENTER"]
 const COLOR_MANTENER := Color("5FB88B")
-const COLOR_ESPICHAR := Color("F2B632")
+const COLOR_PRESIONAR := Color("F2B632")
 
-@onready var tecla1: MeshInstance3D = $Tecla1
-@onready var tecla2: MeshInstance3D = $Tecla2
+@onready var tecla_j1: MeshInstance3D = $Tecla2   # E (jugador 1)
+@onready var tecla_j2: MeshInstance3D = $Tecla1   # ENTER (jugador 2)
 @onready var simbolo: Label3D = $Simbolo
 @onready var accion: Label3D = $Accion
 
 var altura := 0.0
-var material1: ShaderMaterial
-var material2: ShaderMaterial
+var material_j1: ShaderMaterial
+var material_j2: ShaderMaterial
 
 func _ready() -> void:
 	altura = position.y
-	material1 = tecla1.material_override.duplicate()
-	tecla1.material_override = material1
-	material2 = tecla2.material_override.duplicate()
-	tecla2.material_override = material2
+	material_j1 = tecla_j1.material_override.duplicate()
+	tecla_j1.material_override = material_j1
+	material_j2 = tecla_j2.material_override.duplicate()
+	tecla_j2.material_override = material_j2
 
 func _process(_delta: float) -> void:
 	position.y = altura + sin(Time.get_ticks_msec() / 1000.0 * VELOCIDAD) * SALTO
@@ -32,18 +33,23 @@ func _process(_delta: float) -> void:
 func configurar(modo: int, mantener: bool) -> void:
 	simbolo.text = SIMBOLOS[modo]
 	accion.text = ACCIONES[modo]
-	var color := COLOR_ESPICHAR
+	var color := COLOR_PRESIONAR
 	if mantener:
 		color = COLOR_MANTENER
 	accion.modulate = color
-	material1.set_shader_parameter("color_resalte", color)
-	material2.set_shader_parameter("color_resalte", color)
+	material_j1.set_shader_parameter("color_resalte", color)
+	material_j2.set_shader_parameter("color_resalte", color)
+
+## Elige qué teclas se ven: la del jugador 1 (E) y/o la del jugador 2 (ENTER)
+func mostrar_teclas(jugador1: bool, jugador2: bool) -> void:
+	tecla_j1.visible = jugador1
+	tecla_j2.visible = jugador2
 
 func mostrar_estado(presiona1: bool, presiona2: bool, siguiente: int) -> void:
-	material1.set_shader_parameter("resaltada", siguiente != 2)
-	material2.set_shader_parameter("resaltada", siguiente != 1)
-	bajar(tecla1, presiona1)
-	bajar(tecla2, presiona2)
+	material_j1.set_shader_parameter("resaltada", siguiente != 2)
+	material_j2.set_shader_parameter("resaltada", siguiente != 1)
+	bajar(tecla_j1, presiona1)
+	bajar(tecla_j2, presiona2)
 
 func mostrar_secuencia(secuencia: Array, paso: int) -> void:
 	var nombres := PackedStringArray()

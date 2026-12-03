@@ -4,6 +4,7 @@ enum Estado { QUIETO, CAMINAR, CORRER, RESOLVIENDO, ARRASTRANDO }
 const RAPIDEZ = [0.0, 4.0, 7.0, 0.5, 2.5]
 const RADIO_AYUDA := 2.0
 const COLOR_GRIS := Color(0.5, 0.5, 0.5, 0.85)
+const COLOR_BRILLO := Color(1.0, 0.85, 0.3, 0.3)
 
 @export var camara: Camera3D
 @export var speed_caminar: float = 4.0
@@ -25,11 +26,18 @@ var desmayado = false
 var animacion_desmayo = false
 var animacion_aturdido = false
 var material_gris := StandardMaterial3D.new()
+var material_brillo := StandardMaterial3D.new()
+var gris_activo := false
+var brillo_activo := false
 
 
 func _ready():
 	material_gris.albedo_color = COLOR_GRIS
 	material_gris.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material_brillo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material_brillo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material_brillo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material_brillo.albedo_color = COLOR_BRILLO
 	if name == "Personaje2":
 		sufijo = "2"
 	if sufijo == "2":
@@ -43,6 +51,10 @@ func _ready():
 		camara = get_viewport().get_camera_3d()
 	if color_uniforme != Color(0.153, 1.0, 0.0, 1.0):
 		aplicar_color(color_uniforme)
+	# Barra de vida visible sobre el policía (se crea por código)
+	var barra = BarraVidaJugador.new()
+	barra.name = "BarraVida"
+	add_child(barra)
 
 
 func _accion(base: String) -> String:
@@ -70,6 +82,10 @@ func aplicar_color(color: Color):
 
 
 func _physics_process(delta):
+	# El brillo palpita mientras el empujón está listo
+	if brillo_activo:
+		material_brillo.albedo_color.a = 0.25 + 0.2 * sin(Time.get_ticks_msec() / 1000.0 * 8.0)
+
 	velocity += get_gravity() * delta
 
 	var input_dir = Input.get_vector(_accion("move_left"), _accion("move_right"),
@@ -125,10 +141,26 @@ func empujar(direccion: Vector3, fuerza: float = 8.0, tiempo: float = 0.5):
 	aturdido = tiempo
 
 
+## Gris (desmayado) y brillo (empujón listo) comparten el mismo overlay:
+## se coordinan aquí para no pisarse. El gris tiene prioridad.
 func poner_gris(activo: bool):
+	gris_activo = activo
+	_actualizar_overlay()
+
+
+func poner_brillo(activo: bool):
+	if activo == brillo_activo:
+		return
+	brillo_activo = activo
+	_actualizar_overlay()
+
+
+func _actualizar_overlay():
 	var capa = null
-	if activo:
+	if gris_activo:
 		capa = material_gris
+	elif brillo_activo:
+		capa = material_brillo
 	for malla in find_children("*", "MeshInstance3D", true, false):
 		malla.material_overlay = capa
 

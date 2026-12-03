@@ -1,7 +1,6 @@
 extends Camera3D
 ## Cámara que sigue a los dos policías y se aleja/acerca para que quepan ambos.
-## Nunca muestra más que la feria + un margen de calle (ver LimitesFeria): ni se aleja de más
-## ni se va hacia los lados más allá de esa zona.
+## Muestra la feria + un margen de calle (ver LimitesFeria), ahora con una vista más amplia.
 
 @export var objetivos: Array[Node3D] = []
 @export var direccion = Vector3(0, 9, 4)
@@ -9,13 +8,16 @@ extends Camera3D
 
 ## Cuánto se deja ver más allá de la cerca (calle y casas de alrededor)
 @export var margen_vista := LimitesFeria.MARGEN_CAMARA
+## Extra a los lados y arriba
+@export var margen_extra_bordes := 5.0
+## Extra solo en la parte inferior de la pantalla
+@export var margen_extra_inferior := 8.0
 
-@export var zoom_min = 1.0
-## Tope duro. El tope real lo calcula _recalcular_tope() para que la vista nunca sea mayor
-## que la zona permitida (feria + margen)
-@export var zoom_max = 5.0
+## Zoom mínimo: más alto = la cámara siempre está más lejos y se ve más escenario
+@export var zoom_min = 1.6
+@export var zoom_max = 7.0
 
-@export_range(0.0, 0.5) var margen_pantalla = 0.18
+@export_range(0.0, 0.5) var margen_pantalla = 0.22
 
 @export var velocidad_alejar = 5.0
 @export var velocidad_acercar = 1.5
@@ -29,10 +31,10 @@ var _zona := Rect2()
 
 func _ready():
 	top_level = true
-	var mitad := LimitesFeria.MITAD_LADO + margen_vista
+	var mitad := LimitesFeria.MITAD_LADO + margen_vista + margen_extra_bordes
 	_zona = Rect2(
 		Vector2(LimitesFeria.CENTRO.x - mitad, LimitesFeria.CENTRO.z - mitad),
-		Vector2.ONE * mitad * 2.0)
+		Vector2(mitad * 2.0, mitad * 2.0 + margen_extra_inferior))
 	if objetivos.is_empty():
 		for nombre in ["Personaje", "Personaje2"]:
 			var p = get_parent().get_node_or_null(nombre)
@@ -112,8 +114,7 @@ func _rect_suelo(foco: Vector3, zoom: float) -> Rect2:
 # Zoom más grande con el que la vista todavía cabe dentro de la zona permitida
 func _recalcular_tope() -> void:
 	var foco = Vector3(LimitesFeria.CENTRO.x, 0.0, LimitesFeria.CENTRO.z)
-	# Nunca menos de lo necesario para ver a los dos policías en esquinas opuestas de la feria:
-	# ver a los jugadores es más importante que limitar la vista
+	# Nunca menos de lo necesario para ver a los dos policías en esquinas opuestas de la feria
 	var minimo_jugadores = _zoom_esquinas(foco)
 	var tope = zoom_max
 	if not _cabe_en_zona(foco, zoom_max):

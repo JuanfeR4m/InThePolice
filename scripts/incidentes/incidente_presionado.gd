@@ -4,7 +4,7 @@ extends Node3D
 signal resuelto(incidente: IncidentePresionado)
 signal escalado(incidente: IncidentePresionado)
 
-enum Modo { MANTENER, ESPICHAR, JUNTOS, ESPICHAR_JUNTOS, ALTERNAR, SECUENCIA }
+enum Modo { MANTENER, PRESIONAR, JUNTOS, PRESIONAR_JUNTOS, ALTERNAR, SECUENCIA }
 
 const TIEMPO_RESOLVER := 3.0
 const TIEMPO_ALERTA := 10.0
@@ -318,7 +318,7 @@ func actualizar_progreso(delta: float) -> void:
 				progreso += delta / TIEMPO_RESOLVER
 			else:
 				progreso = 0.0
-		Modo.ESPICHAR:
+		Modo.PRESIONAR:
 			progreso = maxf(progreso - CAIDA_PRESIONES * delta, 0.0)
 			if presiono1() or presiono2():
 				progreso += 1.0 / PRESIONES
@@ -327,7 +327,7 @@ func actualizar_progreso(delta: float) -> void:
 				progreso += delta / TIEMPO_RESOLVER
 			else:
 				progreso = 0.0
-		Modo.ESPICHAR_JUNTOS:
+		Modo.PRESIONAR_JUNTOS:
 			progreso = maxf(progreso - CAIDA_PRESIONES * delta, 0.0)
 			reloj1 = maxf(reloj1 - delta, 0.0)
 			reloj2 = maxf(reloj2 - delta, 0.0)
@@ -368,6 +368,13 @@ func siguiente_tecla() -> int:
 	return 0
 
 func actualizar_aviso() -> void:
+	# Estos modos necesitan a los dos policías: siempre se ven las dos teclas
+	var necesita_los_dos := modo in [Modo.JUNTOS, Modo.PRESIONAR_JUNTOS, Modo.ALTERNAR, Modo.SECUENCIA]
+	if necesita_los_dos:
+		aviso.mostrar_teclas(true, true)
+	else:
+		# MANTENER y PRESIONAR: solo la tecla del policía que está cerca
+		aviso.mostrar_teclas(puede1(), puede2())
 	aviso.mostrar_estado(Input.is_action_pressed("interactuar1"), Input.is_action_pressed("interactuar2"), siguiente_tecla())
 	if modo == Modo.SECUENCIA:
 		aviso.mostrar_secuencia(SECUENCIA, paso)

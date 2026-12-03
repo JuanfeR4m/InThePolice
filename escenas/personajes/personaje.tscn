@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://b5po0gb82iele" path="res://scripts/jugador/marcador_policia.gd" id="7_marcador"]
 [ext_resource type="Script" uid="uid://6vphsqwcrd1r" path="res://scripts/jugador/aro_policia.gd" id="8_aro"]
 [ext_resource type="Script" uid="uid://d3pweifgl7auw" path="res://scripts/salud.gd" id="9_64020"]
+[ext_resource type="PackedScene" uid="uid://m2jmadhm6oy6" path="res://escenas/incidentes/aviso.tscn" id="10_yod67"]
 
 [sub_resource type="CapsuleShape3D" id="Capsula"]
 radius = 0.35
@@ -56,3 +57,5 @@ script = ExtResource("8_aro")
 
 [node name="Salud" type="Node" parent="." unique_id=1520413708]
 script = ExtResource("9_64020")
+
+[node name="Aviso" parent="." unique_id=1467758888 instance=ExtResource("10_yod67")]

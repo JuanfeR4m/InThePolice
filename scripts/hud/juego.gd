@@ -16,7 +16,7 @@ enum Fase { DIA, NOCHE, AMANECER }
 var fase: Fase = Fase.DIA
 var tiempo_restante := 195.0
 var ira := 0.0
-var administrativos := 10
+var administrativos := 6
 var mensaje := ""
 
 ## Segundos que lleva la partida (único reloj del juego)

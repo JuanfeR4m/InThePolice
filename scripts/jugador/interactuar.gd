@@ -9,8 +9,12 @@ extends Node
 var progreso = 0.0
 var actual = null
 var agarrado: Ciudadano = null
+# Tras soltar con la tecla de empujar, hay que soltar E antes de poder agarrar otro
+var _esperar_soltar := false
 
 func _physics_process(delta):
+	if _esperar_soltar and not Input.is_action_pressed(tecla):
+		_esperar_soltar = false
 	if pj.desmayado:
 		soltar()
 		return
@@ -50,6 +54,8 @@ func distancia_a(obj):
 	return a.distance_to(b)
 
 func intentar_agarrar():
+	if _esperar_soltar:
+		return
 	if not Input.is_action_pressed(tecla) or cerca_de_incidente() or companero_caido_cerca():
 		return
 	var c = ciudadano_mas_cercano()
@@ -63,6 +69,13 @@ func llevar_agarrado():
 	if not Input.is_action_pressed(tecla) or cerca_de_incidente() \
 			or not is_instance_valid(agarrado) or agarrado.agarrado_por != pj:
 		soltar()
+
+## Lo llama fuerza.gd al empujar: suelta al ciudadano de una vez y lo devuelve para empujarlo
+func soltar_para_empujar() -> Ciudadano:
+	var c := agarrado
+	soltar()
+	_esperar_soltar = true
+	return c
 
 func soltar():
 	if is_instance_valid(agarrado) and agarrado.agarrado_por == pj:

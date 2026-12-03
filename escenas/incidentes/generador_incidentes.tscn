@@ -7,6 +7,17 @@
 [node name="GeneradorIncidentes" type="Node3D" unique_id=1268650350]
 script = ExtResource("1_tue71")
 escena_incidente = ExtResource("2_b87qb")
+maximo_activos = null
+modos_cooperativos = null
+intervalo_robo = null
+tiempo_huida = null
+conflictos_espontaneos = null
+distancia_pareja = null
+intervalo_ataque_calmo = null
+intervalo_ataque_furioso = null
+atacantes_calmo = null
+atacantes_furioso = null
+probabilidad_atacar_policia = null
 
 [node name="Timer" type="Timer" parent="." unique_id=1938554874]
 wait_time = 10.0

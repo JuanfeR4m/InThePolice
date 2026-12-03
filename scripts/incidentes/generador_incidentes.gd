@@ -11,18 +11,18 @@ const RADIO_ROBO := 18.0
 const IRA_DIFICIL := 40
 const MODOS_FACILES := [
 	IncidentePresionado.Modo.MANTENER,
-	IncidentePresionado.Modo.ESPICHAR,
+	IncidentePresionado.Modo.PRESIONAR,
 	IncidentePresionado.Modo.ALTERNAR,
 ]
 const MODOS_DIFICILES := [
 	IncidentePresionado.Modo.JUNTOS,
-	IncidentePresionado.Modo.ESPICHAR_JUNTOS,
+	IncidentePresionado.Modo.PRESIONAR_JUNTOS,
 	IncidentePresionado.Modo.SECUENCIA,
 ]
 # Estos modos necesitan a los DOS jugadores: con uno solo no avanzan
 const MODOS_COOPERATIVOS := [
 	IncidentePresionado.Modo.JUNTOS,
-	IncidentePresionado.Modo.ESPICHAR_JUNTOS,
+	IncidentePresionado.Modo.PRESIONAR_JUNTOS,
 	IncidentePresionado.Modo.ALTERNAR,
 	IncidentePresionado.Modo.SECUENCIA,
 ]
