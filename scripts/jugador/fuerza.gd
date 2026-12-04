@@ -90,8 +90,12 @@ func _aplicar_patada():
 		if es_noche:
 			# Cada patada tumba al ciudadano y le resta vida (ver ciudadano.recibir_empujon_nocturno)
 			c.recibir_empujon_nocturno(pj.global_position)
-		elif c.recibir_empujon(pj.global_position):
-			pateo_a_alguien = true
+		else:
+			# A un peleador la pelea se detiene y sube la Ira "normal" (la de no atender),
+			# sin sumarle además la Ira por patada
+			var era_peleador: bool = c.es_peleador_en_curso()
+			if c.recibir_empujon(pj.global_position) and not era_peleador:
+				pateo_a_alguien = true
 	_empujar_enemigos_de_dia()
 	_empujar_companero(es_noche)
 	if pateo_a_alguien:
