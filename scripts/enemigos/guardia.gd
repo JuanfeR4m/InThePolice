@@ -17,12 +17,17 @@ var reloj = 0.0
 var jugador = null
 var ultimo_visto = Vector3.ZERO
 var busca = 0.0
+var reglas: ReglasEnemigoDia
 
 @onready var anim = $Modelo/AnimationPlayer
 @onready var vision = $Vision
 
 
 func _ready():
+	add_to_group("enemigos_de_dia")   # se van al caer la noche (AmbienteNoche)
+	# Sigue las mismas reglas que los ciudadanos: Ira, empujón y noche
+	reglas = ReglasEnemigoDia.new()
+	add_child(reglas)
 	jugador = get_tree().get_first_node_in_group("jugador")
 	for d in ruta:
 		puntos.append(global_position + d)
@@ -30,9 +35,16 @@ func _ready():
 
 func _physics_process(delta):
 	velocity += get_gravity() * delta
+	if reglas.volando:
+		# El empujón de un policía lo tiene volando: ni persigue ni ataca
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
 	reloj = maxf(reloj - delta, 0.0)
 	busca = maxf(busca - delta, 0.0)
 
+	actualizar_jugador()
 	var d = distancia_a(jugador.global_position)
 	var ve = lo_ve()
 	if ve:
@@ -61,6 +73,22 @@ func _physics_process(delta):
 				frenar()
 
 	move_and_slide()
+	LimitesFeria.encerrar(self)
+
+
+## Persigue al policía de pie más cercano (antes era siempre el jugador 1)
+func actualizar_jugador():
+	var mejor = null
+	var menor = INF
+	for p in get_tree().get_nodes_in_group("jugador"):
+		if p.desmayado:
+			continue
+		var dist = distancia_a(p.global_position)
+		if dist < menor:
+			menor = dist
+			mejor = p
+	if mejor != null:
+		jugador = mejor
 
 
 func decidir(d, ve):
@@ -104,8 +132,9 @@ func ir_a(destino):
 	var hacia = destino - global_position
 	hacia.y = 0.0
 	var dir = hacia.normalized()
-	velocity.x = dir.x * rapidez
-	velocity.z = dir.z * rapidez
+	var rapido = rapidez * reglas.factor_velocidad()   # más Ira, más rápido
+	velocity.x = dir.x * rapido
+	velocity.z = dir.z * rapido
 	basis = Basis.looking_at(dir)
 	anim.play("walk")
 

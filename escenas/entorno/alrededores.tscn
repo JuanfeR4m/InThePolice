@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/escenario/parque/banca.tscn" id="banca"]
+[ext_resource type="PackedScene" path="res://escenas/escenario/parque/caneca.tscn" id="caneca"]
+[ext_resource type="PackedScene" path="res://assets/modelos_parque/GLB/park_lamp.glb" id="lampara"]
+[ext_resource type="PackedScene" path="res://escenas/escenario/parque/puesto_comida.tscn" id="puesto_comida"]
+[ext_resource type="PackedScene" path="res://escenas/escenario/parque/puesto_dardos.tscn" id="puesto_dardos"]
+[ext_resource type="PackedScene" path="res://escenas/escenario/parque/puesto_fuerza.tscn" id="puesto_fuerza"]
+[ext_resource type="PackedScene" path="res://escenas/escenario/parque/puesto_globos.tscn" id="puesto_globos"]
+
+[node name="Alrededores" type="Node3D" unique_id=1954014075]
+
+[node name="Calle" type="Node3D" parent="." unique_id=2128430291]
+
+[node name="calle_lampara_1" type="Node3D" parent="Calle" unique_id=508381376 instance=ExtResource("lampara")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -16.6)
+
+[node name="calle_banca_2" type="StaticBody3D" parent="Calle" unique_id=612726139 instance=ExtResource("banca")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 0, -16.6)
+
+[node name="calle_caneca_3" type="StaticBody3D" parent="Calle" unique_id=352799947 instance=ExtResource("caneca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -16.6)
+
+[node name="calle_lampara_4" type="Node3D" parent="Calle" unique_id=2065937450 instance=ExtResource("lampara")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0, -16.6)
+
+[node name="calle_lampara_5" type="Node3D" parent="Calle" unique_id=515234175 instance=ExtResource("lampara")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -16.6)
+
+[node name="calle_banca_6" type="StaticBody3D" parent="Calle" unique_id=354786509 instance=ExtResource("banca")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9, 0, -16.6)
+
+[node name="calle_caneca_7" type="StaticBody3D" parent="Calle" unique_id=2072010458 instance=ExtResource("caneca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -16.6)
+
+[node name="calle_lampara_8" type="Node3D" parent="Calle" unique_id=1941842996 instance=ExtResource("lampara")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 0, -16.6)
+
+[node name="calle_lampara_9" type="Node3D" parent="Calle" unique_id=822060951 instance=ExtResource("lampara")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.5, 0, 16.6)
+
+[node name="calle_banca_10" type="StaticBody3D" parent="Calle" unique_id=264682505 instance=ExtResource("banca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 16.6)
+
+[node name="calle_caneca_11" type="StaticBody3D" parent="Calle" unique_id=1730159588 instance=ExtResource("caneca")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11, 0, 16.6)
+
+[node name="calle_lampara_12" type="Node3D" parent="Calle" unique_id=92380319 instance=ExtResource("lampara")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.2, 0, 16.6)
+
+[node name="calle_lampara_13" type="Node3D" parent="Calle" unique_id=425925858 instance=ExtResource("lampara")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.5, 0, 16.6)
+
+[node name="calle_banca_14" type="StaticBody3D" parent="Calle" unique_id=1278697780 instance=ExtResource("banca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 16.6)
+
+[node name="calle_caneca_15" type="StaticBody3D" parent="Calle" unique_id=1934070651 instance=ExtResource("caneca")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -11, 0, 16.6)
+
+[node name="calle_lampara_16" type="Node3D" parent="Calle" unique_id=73657861 instance=ExtResource("lampara")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.2, 0, 16.6)
+
+[node name="calle_lampara_17" type="Node3D" parent="Calle" unique_id=901058731 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.6, 0, 6.5)
+
+[node name="calle_banca_18" type="StaticBody3D" parent="Calle" unique_id=1804468329 instance=ExtResource("banca")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.6, 0, 9)
+
+[node name="calle_caneca_19" type="StaticBody3D" parent="Calle" unique_id=1512519719 instance=ExtResource("caneca")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.6, 0, 11)
+
+[node name="calle_lampara_20" type="Node3D" parent="Calle" unique_id=906227167 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.6, 0, 13.2)
+
+[node name="calle_lampara_21" type="Node3D" parent="Calle" unique_id=1098741192 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.6, 0, -6.5)
+
+[node name="calle_banca_22" type="StaticBody3D" parent="Calle" unique_id=870572770 instance=ExtResource("banca")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.6, 0, -9)
+
+[node name="calle_caneca_23" type="StaticBody3D" parent="Calle" unique_id=1377140484 instance=ExtResource("caneca")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.6, 0, -11)
+
+[node name="calle_lampara_24" type="Node3D" parent="Calle" unique_id=1773732741 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.6, 0, -13.2)
+
+[node name="calle_lampara_25" type="Node3D" parent="Calle" unique_id=1435272891 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.6, 0, 6.5)
+
+[node name="calle_banca_26" type="StaticBody3D" parent="Calle" unique_id=1665084994 instance=ExtResource("banca")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.6, 0, 9)
+
+[node name="calle_caneca_27" type="StaticBody3D" parent="Calle" unique_id=1003753911 instance=ExtResource("caneca")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.6, 0, 11)
+
+[node name="calle_lampara_28" type="Node3D" parent="Calle" unique_id=1961187655 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.6, 0, 13.2)
+
+[node name="calle_lampara_29" type="Node3D" parent="Calle" unique_id=520118187 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.6, 0, -6.5)
+
+[node name="calle_banca_30" type="StaticBody3D" parent="Calle" unique_id=133919061 instance=ExtResource("banca")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.6, 0, -9)
+
+[node name="calle_caneca_31" type="StaticBody3D" parent="Calle" unique_id=1299597660 instance=ExtResource("caneca")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.6, 0, -11)
+
+[node name="calle_lampara_32" type="Node3D" parent="Calle" unique_id=2082302695 instance=ExtResource("lampara")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.6, 0, -13.2)
+
+[node name="InteriorExtra" type="Node3D" parent="." unique_id=1096904795]
+
+[node name="extra_puesto_comida_1" type="StaticBody3D" parent="InteriorExtra" unique_id=1951563875 instance=ExtResource("puesto_comida")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.5, 0, 12.3)
+
+[node name="extra_puesto_dardos_2" type="StaticBody3D" parent="InteriorExtra" unique_id=1594334144 instance=ExtResource("puesto_dardos")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, 12.3)
+
+[node name="extra_puesto_globos_3" type="StaticBody3D" parent="InteriorExtra" unique_id=827420601 instance=ExtResource("puesto_globos")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -12.3)
+
+[node name="extra_puesto_fuerza_4" type="StaticBody3D" parent="InteriorExtra" unique_id=687161220 instance=ExtResource("puesto_fuerza")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -12.3)
+
+[node name="extra_banca_5" type="StaticBody3D" parent="InteriorExtra" unique_id=1167785798 instance=ExtResource("banca")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.5, 0, 3.8)
+
+[node name="extra_banca_6" type="StaticBody3D" parent="InteriorExtra" unique_id=345015901 instance=ExtResource("banca")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.5, 0, -3.8)
+
+[node name="extra_caneca_7" type="StaticBody3D" parent="InteriorExtra" unique_id=1739592715 instance=ExtResource("caneca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0, 5.4)
+
+[node name="extra_caneca_8" type="StaticBody3D" parent="InteriorExtra" unique_id=214834023 instance=ExtResource("caneca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -5.4)

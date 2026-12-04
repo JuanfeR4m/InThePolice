@@ -14,7 +14,7 @@ extends Node3D
 ## 1.0 = desorden total, 0.0 = casi nada
 @export_range(0.0, 1.0) var desorden := 1.0
 ## Si es true, el desorden depende de la Ira (Juego.ira)
-@export var usar_ira := false
+@export var usar_ira := true
 ## Marca esto en el editor para ver los fuegos y la basura sin correr el juego.
 ## Desmárcalo antes de guardar/jugar (al jugar se ocultan solos igual).
 @export var vista_previa := false:
@@ -24,6 +24,8 @@ extends Node3D
 			_poner_previa(v)
 ## Tecla N para ver la noche sin esperar (desactivar al entregar)
 @export var tecla_prueba := true
+## Cuántos ciudadanos aparecen de noche con contorno verde para defenderlos
+@export var cantidad_a_defender := 10
 
 @export_group("Cielo y niebla")
 @export var color_cielo := Color("0B0E22")
@@ -41,7 +43,7 @@ const ESCENA_POLVO := preload("res://escenas/efectos/polvo.tscn")
 
 var activa := false
 var _t := 0.0
-var _partida: Node
+var _juego: Node
 # cada luz: [OmniLight3D, energia_base, fase, amplitud]
 var _luces: Array = []
 
@@ -66,6 +68,7 @@ func _ready() -> void:
 		return
 	_poner_previa(false)
 	set_process(false)
+	add_to_group("ambiente_noche")
 	var raiz: Node = owner if owner != null else get_parent()
 	if sistema_sol == null:
 		sistema_sol = raiz.find_child("SistemaSol", true, false) as SistemaSol
@@ -75,7 +78,7 @@ func _ready() -> void:
 		fuegos = get_node_or_null("Fuegos") as Node3D
 	if basura == null:
 		basura = get_node_or_null("Basura") as Node3D
-	_partida = get_tree().get_first_node_in_group("partida")
+	_juego = get_tree().get_first_node_in_group("juego")
 	if sistema_sol != null:
 		sistema_sol.cambio_noche.connect(_on_cambio_noche)
 	if parque == null:
@@ -85,10 +88,10 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	# La noche empieza cuando a la Partida le quedan "noche_en" segundos
-	if activa or _partida == null:
+	# La noche empieza cuando el reloj único (Juego) pasa a la fase NOCHE
+	if activa or _juego == null:
 		return
-	if _partida.tiempo > 0.0 and _partida.tiempo < _partida.noche_en:
+	if _juego.es_noche():
 		iniciar_noche()
 
 
@@ -119,9 +122,40 @@ func iniciar_noche() -> void:
 
 	_cielo_y_niebla()
 	_parpadear_luces()
+	# De noche los policías no tienen enemigos propios: solo hay que defender a los verdes
+	_despedir_enemigos_de_dia()
+	# Los ciudadanos a defender se marcan en verde justo ahora
+	_marcar_a_defender()
 	_tumbar_mobiliario(d)
 	_encender_fuegos()
 	_mostrar_basura(d)
+
+
+## El Guardia y el Manifestante de prueba (los que golpean al policía) desaparecen al caer la noche
+func _despedir_enemigos_de_dia() -> void:
+	for n in get_tree().get_nodes_in_group("enemigos_de_dia"):
+		# Se van corriendo (como los ciudadanos) y luego desaparecen
+		if n.get("reglas") != null:
+			n.reglas.despedirse()
+		else:
+			n.queue_free()
+
+## Elige `cantidad_a_defender` ciudadanos al azar (primero los que están libres, sin pelea ni robo)
+func _marcar_a_defender() -> void:
+	var libres: Array = []
+	var ocupados: Array = []
+	for c in get_tree().get_nodes_in_group("ciudadanos"):
+		if not c.has_method("mostrar_contorno_noche"):
+			continue
+		if c.has_method("disponible") and c.disponible():
+			libres.append(c)
+		else:
+			ocupados.append(c)
+	libres.shuffle()
+	ocupados.shuffle()
+	libres.append_array(ocupados)
+	for i in mini(cantidad_a_defender, libres.size()):
+		libres[i].mostrar_contorno_noche()
 
 
 func _process(delta: float) -> void:

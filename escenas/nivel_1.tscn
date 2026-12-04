@@ -1,0 +1,194 @@
+[gd_scene format=3 uid="uid://cf5uitkpnnvgf"]
+
+[ext_resource type="PackedScene" uid="uid://bss3wrijjf7fg" path="res://escenas/personajes/personaje.tscn" id="1_bvwj0"]
+[ext_resource type="PackedScene" uid="uid://bpoe64ckmnffe" path="res://escenas/entorno/camera_3d.tscn" id="2_0lcy5"]
+[ext_resource type="PackedScene" uid="uid://cjqripveonc8u" path="res://escenas/personajes/guardia.tscn" id="4_lnmr5"]
+[ext_resource type="PackedScene" uid="uid://biyljgujvggl4" path="res://escenas/zonas/zona_b.tscn" id="5_biv72"]
+[ext_resource type="PackedScene" uid="uid://c3vrf7k4qf5i5" path="res://escenas/personajes/manifestante.tscn" id="6_8he2b"]
+[ext_resource type="Script" uid="uid://b33i6k8jqj7f8" path="res://scripts/partida.gd" id="7_wh2m3"]
+[ext_resource type="PackedScene" uid="uid://bts8qwxctvwti" path="res://escenas/zonas/zona_a.tscn" id="8_7562m"]
+[ext_resource type="PackedScene" uid="uid://cikptugflnihk" path="res://escenas/incidentes/generador_incidentes.tscn" id="10_622t7"]
+[ext_resource type="Script" uid="uid://dyoj5k78bc5t8" path="res://scripts/hud/juego.gd" id="11_lgf0p"]
+[ext_resource type="PackedScene" path="res://escenas/entorno/parque.tscn" id="13_dt1ax"]
+[ext_resource type="Script" uid="uid://qlbsjeyab57v" path="res://scripts/incidentes/generador_ciudadanos.gd" id="14_vpnp5"]
+[ext_resource type="Script" uid="uid://dudnny6yffb8" path="res://scripts/audio_partida.gd" id="15_2sgaa"]
+[ext_resource type="PackedScene" uid="uid://b3wbnxop6qmv6" path="res://escenas/hud/hud_partida.tscn" id="16_lgf0p"]
+[ext_resource type="PackedScene" path="res://escenas/entorno/ambiente_noche.tscn" id="17_c6c8x"]
+[ext_resource type="PackedScene" uid="uid://d0a0hjgfxvigx" path="res://escenas/personajes/ciudadano_borracho.tscn" id="ciud_borracho"]
+[ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_conflictivo.tscn" id="ciud_conflictivo"]
+[ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_curioso.tscn" id="ciud_curioso"]
+[ext_resource type="PackedScene" uid="uid://d2xqhackyah75" path="res://escenas/personajes/ciudadano_ladron.tscn" id="ciud_ladron"]
+[ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_manifestante.tscn" id="ciud_manifestante"]
+[ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_miedoso.tscn" id="ciud_miedoso"]
+[ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_periodista.tscn" id="ciud_periodista"]
+[ext_resource type="PackedScene" uid="uid://edx03f6rl75b" path="res://escenas/personajes/ciudadano_tonto.tscn" id="ciud_tonto"]
+[ext_resource type="NavigationMesh" path="res://escenas/entorno/malla_navegacion.res" id="nav_malla"]
+
+[sub_resource type="ProceduralSkyMaterial" id="CieloMat"]
+
+[sub_resource type="Sky" id="Cielo"]
+sky_material = SubResource("CieloMat")
+
+[sub_resource type="Environment" id="Entorno"]
+background_mode = 2
+sky = SubResource("Cielo")
+
+[node name="Nivel1" type="Node3D" unique_id=1034632057]
+
+[node name="Personaje" parent="." unique_id=2144265238 instance=ExtResource("1_bvwj0")]
+
+[node name="Personaje2" parent="." unique_id=320145559 instance=ExtResource("1_bvwj0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1776246404]
+environment = SubResource("Entorno")
+
+[node name="Sol" type="DirectionalLight3D" parent="." unique_id=1775150563]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 6, 0)
+shadow_enabled = true
+
+[node name="Camera3D" parent="." unique_id=1147277627 instance=ExtResource("2_0lcy5")]
+transform = Transform3D(1, 0, 0, 0, 0.8191518, 0.5735763, 0, -0.5735763, 0.8191518, 0, 5, 7)
+
+[node name="Guardia" parent="." unique_id=1604311321 instance=ExtResource("4_lnmr5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5)
+rango_vision = 4.0
+
+[node name="ZonaB" parent="." unique_id=1052851359 instance=ExtResource("5_biv72")]
+
+[node name="Manifestante" parent="." unique_id=1403517617 instance=ExtResource("6_8he2b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6)
+
+[node name="Partida" type="Node" parent="." unique_id=1240064146 node_paths=PackedStringArray("sistema_sol") groups=["partida"]]
+process_mode = 3
+script = ExtResource("7_wh2m3")
+sistema_sol = NodePath("../ZonaA/SistemaSol")
+
+[node name="ZonaA" parent="." unique_id=773773640 instance=ExtResource("8_7562m")]
+
+[node name="SistemaSol" parent="ZonaA" index="0" unique_id=2125741162 node_paths=PackedStringArray("sol", "entorno")]
+sol = NodePath("../../Sol")
+entorno = NodePath("../../WorldEnvironment")
+automatico = true
+
+[node name="GeneradorIncidentes" parent="." unique_id=1268650350 node_paths=PackedStringArray("puntos") instance=ExtResource("10_622t7")]
+puntos = NodePath("../PuntosIncidentes")
+
+[node name="Juego" type="Node" parent="." unique_id=2222872]
+script = ExtResource("11_lgf0p")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1554140891]
+navigation_mesh = ExtResource("nav_malla")
+navigation_layers = 3
+
+[node name="Parque" parent="NavigationRegion3D" unique_id=1578475930 instance=ExtResource("13_dt1ax")]
+
+[node name="GeneradorCiudadanos" type="Node3D" parent="." unique_id=2054703464 node_paths=PackedStringArray("puntos", "centro")]
+script = ExtResource("14_vpnp5")
+escenas = Array[PackedScene]([ExtResource("ciud_borracho"), ExtResource("ciud_ladron"), ExtResource("ciud_periodista"), ExtResource("ciud_miedoso"), ExtResource("ciud_curioso"), ExtResource("ciud_conflictivo"), ExtResource("ciud_manifestante"), ExtResource("ciud_tonto")])
+puntos = NodePath("../PuntosCiudadanos")
+centro = NodePath("../Centro")
+
+[node name="Timer" type="Timer" parent="GeneradorCiudadanos" unique_id=2049156252]
+wait_time = 0.5
+autostart = true
+
+[node name="AudioPartida" type="Node" parent="." unique_id=2076216698]
+script = ExtResource("15_2sgaa")
+
+[node name="PuntosIncidentes" type="Node3D" parent="." unique_id=2054117344]
+
+[node name="Punto1" type="Marker3D" parent="PuntosIncidentes" unique_id=208840552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 11)
+gizmo_extents = 1.0
+
+[node name="Punto2" type="Marker3D" parent="PuntosIncidentes" unique_id=614175886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -5)
+gizmo_extents = 1.0
+
+[node name="Punto3" type="Marker3D" parent="PuntosIncidentes" unique_id=219691418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 4)
+gizmo_extents = 1.0
+
+[node name="Punto4" type="Marker3D" parent="PuntosIncidentes" unique_id=1803855449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4.5)
+gizmo_extents = 1.0
+
+[node name="Punto5" type="Marker3D" parent="PuntosIncidentes" unique_id=1946456989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
+gizmo_extents = 1.0
+
+[node name="Punto6" type="Marker3D" parent="PuntosIncidentes" unique_id=589963237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0)
+gizmo_extents = 1.0
+
+[node name="Punto7" type="Marker3D" parent="PuntosIncidentes" unique_id=41709131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 0)
+gizmo_extents = 1.0
+
+[node name="Punto8" type="Marker3D" parent="PuntosIncidentes" unique_id=1066809553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.5)
+gizmo_extents = 1.0
+
+[node name="Punto9" type="Marker3D" parent="PuntosIncidentes" unique_id=75445076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
+gizmo_extents = 1.0
+
+[node name="Punto10" type="Marker3D" parent="PuntosIncidentes" unique_id=1880853661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -11)
+gizmo_extents = 1.0
+
+[node name="Punto11" type="Marker3D" parent="PuntosIncidentes" unique_id=1981003240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -11)
+gizmo_extents = 1.0
+
+[node name="Punto12" type="Marker3D" parent="PuntosIncidentes" unique_id=1015335845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 11)
+gizmo_extents = 1.0
+
+[node name="PuntosCiudadanos" type="Node3D" parent="." unique_id=1263945081]
+
+[node name="Entrada1" type="Marker3D" parent="PuntosCiudadanos" unique_id=942831285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -52)
+gizmo_extents = 1.0
+
+[node name="Entrada2" type="Marker3D" parent="PuntosCiudadanos" unique_id=1864387530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 52)
+gizmo_extents = 1.0
+
+[node name="Entrada3" type="Marker3D" parent="PuntosCiudadanos" unique_id=1070046695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 0)
+gizmo_extents = 1.0
+
+[node name="Entrada4" type="Marker3D" parent="PuntosCiudadanos" unique_id=2045849592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, 0)
+gizmo_extents = 1.0
+
+[node name="Entrada5" type="Marker3D" parent="PuntosCiudadanos" unique_id=1153251058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -50)
+gizmo_extents = 1.0
+
+[node name="Entrada6" type="Marker3D" parent="PuntosCiudadanos" unique_id=410893907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 50)
+gizmo_extents = 1.0
+
+[node name="Entrada7" type="Marker3D" parent="PuntosCiudadanos" unique_id=2117989405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -1.6)
+gizmo_extents = 1.0
+
+[node name="Entrada8" type="Marker3D" parent="PuntosCiudadanos" unique_id=693532262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, 1.6)
+gizmo_extents = 1.0
+
+[node name="Centro" type="Marker3D" parent="." unique_id=360746727]
+
+[node name="AmbienteNoche" parent="." unique_id=1646390021 instance=ExtResource("17_c6c8x")]
+vista_previa = true
+
+[node name="Node2D" type="Node2D" parent="." unique_id=437779903]
+
+[node name="HUD" parent="." unique_id=1290018793 instance=ExtResource("16_lgf0p")]
+
+[connection signal="timeout" from="GeneradorCiudadanos/Timer" to="GeneradorCiudadanos" method="_on_timer_timeout"]
+
+[editable path="ZonaA"]
