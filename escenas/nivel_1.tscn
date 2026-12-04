@@ -9,21 +9,20 @@
 [ext_resource type="PackedScene" uid="uid://bts8qwxctvwti" path="res://escenas/zonas/zona_a.tscn" id="8_7562m"]
 [ext_resource type="PackedScene" uid="uid://cikptugflnihk" path="res://escenas/incidentes/generador_incidentes.tscn" id="10_622t7"]
 [ext_resource type="Script" uid="uid://dyoj5k78bc5t8" path="res://scripts/hud/juego.gd" id="11_lgf0p"]
-[ext_resource type="PackedScene" uid="uid://71fg8epyucis" path="res://escenas/entorno/parque.tscn" id="13_dt1ax"]
+[ext_resource type="PackedScene" path="res://escenas/entorno/parque.tscn" id="13_dt1ax"]
 [ext_resource type="Script" uid="uid://qlbsjeyab57v" path="res://scripts/incidentes/generador_ciudadanos.gd" id="14_vpnp5"]
 [ext_resource type="Script" uid="uid://dudnny6yffb8" path="res://scripts/audio_partida.gd" id="15_2sgaa"]
 [ext_resource type="PackedScene" uid="uid://b3wbnxop6qmv6" path="res://escenas/hud/hud_partida.tscn" id="16_lgf0p"]
 [ext_resource type="PackedScene" path="res://escenas/entorno/ambiente_noche.tscn" id="17_c6c8x"]
-[ext_resource type="NavigationMesh" path="res://escenas/entorno/malla_navegacion.res" id="nav_malla"]
-[ext_resource type="PackedScene" path="res://escenas/escenario/tutorial.tscn" id="23_wh2m3"]
 [ext_resource type="PackedScene" uid="uid://d0a0hjgfxvigx" path="res://escenas/personajes/ciudadano_borracho.tscn" id="ciud_borracho"]
 [ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_conflictivo.tscn" id="ciud_conflictivo"]
 [ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_curioso.tscn" id="ciud_curioso"]
-[ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_ladron.tscn" id="ciud_ladron"]
+[ext_resource type="PackedScene" uid="uid://d2xqhackyah75" path="res://escenas/personajes/ciudadano_ladron.tscn" id="ciud_ladron"]
 [ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_manifestante.tscn" id="ciud_manifestante"]
 [ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_miedoso.tscn" id="ciud_miedoso"]
 [ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_periodista.tscn" id="ciud_periodista"]
 [ext_resource type="PackedScene" uid="uid://edx03f6rl75b" path="res://escenas/personajes/ciudadano_tonto.tscn" id="ciud_tonto"]
+[ext_resource type="NavigationMesh" path="res://escenas/entorno/malla_navegacion.res" id="nav_malla"]
 
 [sub_resource type="ProceduralSkyMaterial" id="CieloMat"]
 
@@ -189,8 +188,6 @@ vista_previa = true
 [node name="Node2D" type="Node2D" parent="." unique_id=437779903]
 
 [node name="HUD" parent="." unique_id=1290018793 instance=ExtResource("16_lgf0p")]
-
-[node name="Tutorial" parent="." unique_id=695427734 instance=ExtResource("23_wh2m3")]
 
 [connection signal="timeout" from="GeneradorCiudadanos/Timer" to="GeneradorCiudadanos" method="_on_timer_timeout"]
 

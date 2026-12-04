@@ -1,4 +1,6 @@
 extends Node3D
+# Script de la raíz de la escena del menú principal (la que tiene Escenario e InterfazMenu).
+# Reemplaza el script que ya tiene esa escena.
 
 signal iniciar
 
@@ -15,6 +17,9 @@ const MEZCLA_ANIMACION := 0.3
 
 @export var excluir: Array[String] = ["RESET", "caminar", "correr"]
 @export_range(0.1, 2.0, 0.05) var velocidad_animacion := 0.4
+
+# Elige aquí la ESCENA del tutorial (el .tscn, NO el .gd) desde el inspector
+@export_file("*.tscn") var escena_tutorial := "res://escenas/escenario/tutorial_nivel.tscn"
 
 @export_group("Canvas")
 @export var ajustar_canvas := true
@@ -103,7 +108,7 @@ func _bloquear_controles(personaje: Node) -> void:
 
 func _configurar_ui() -> void:
 	cartel.jugar.connect(_on_jugar)
-	cartel.opciones.connect(_abrir_opciones)
+	cartel.tutorial.connect(_on_tutorial)
 	cartel.salir.connect(_on_salir)
 
 
@@ -113,8 +118,12 @@ func _on_jugar() -> void:
 	get_tree().change_scene_to_file(NIVEL_1)
 
 
-func _abrir_opciones() -> void:
-	print("Opciones")
+func _on_tutorial() -> void:
+	if escena_tutorial == "" or not ResourceLoader.exists(escena_tutorial):
+		push_error("Falta asignar 'escena_tutorial' (un .tscn) en el inspector del menú. Valor actual: '%s'" % escena_tutorial)
+		return
+	get_tree().paused = false
+	get_tree().change_scene_to_file(escena_tutorial)
 
 
 func _on_salir() -> void:

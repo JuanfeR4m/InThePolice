@@ -1,7 +1,9 @@
 extends Node3D
+# Script del nodo CartelMenu (el que tiene OpcionJugar, OpcionOpciones y OpcionSalir).
+# Reemplaza el script que ya tiene ese nodo.
 
 signal jugar
-signal opciones
+signal tutorial
 signal salir
 
 const COLOR_NORMAL := Color(0.1, 0.25, 0.6)
@@ -13,10 +15,16 @@ const TEXTO_HOVER := Color(0.1, 0.1, 0.1)
 
 var seleccion := 0
 var materiales: Array = []
+var orden: Array[String] = []   # qué acción tiene cada placa, de arriba a abajo
 
 
 func _ready() -> void:
 	get_viewport().physics_object_picking = true
+
+	if Progreso.tutorial_completado():
+		orden = ["jugar", "tutorial", "salir"]
+	else:
+		orden = ["tutorial", "jugar", "salir"]
 
 	for i in areas.size():
 		var area: Area3D = areas[i]
@@ -25,10 +33,19 @@ func _ready() -> void:
 		placa.set_surface_override_material(0, mat)
 		materiales.append(mat)
 
+		(area.get_node("Texto") as Label3D).text = _texto_de(orden[i])
+
 		area.mouse_entered.connect(_seleccionar.bind(i))
 		area.input_event.connect(_on_input_event.bind(i))
 
 	_actualizar_visual()
+
+
+func _texto_de(accion: String) -> String:
+	match accion:
+		"jugar": return "JUGAR"
+		"tutorial": return "TUTORIAL"
+		_: return "SALIR"
 
 
 func _seleccionar(i: int) -> void:
@@ -67,10 +84,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 func _elegir(i: int) -> void:
-	match i:
-		0:
+	match orden[i]:
+		"jugar":
 			jugar.emit()
-		1:
-			opciones.emit()
-		2:
+		"tutorial":
+			tutorial.emit()
+		"salir":
 			salir.emit()
