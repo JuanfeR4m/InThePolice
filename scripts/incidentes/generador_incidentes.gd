@@ -94,7 +94,7 @@ func procesar_ataques(delta: float) -> void:
 	var menor := INF
 	for nodo in get_tree().get_nodes_in_group("administrativos"):
 		var admin := nodo as Ciudadano
-		if admin == null or admin.caido:
+		if admin == null or admin.caido or admin.a_salvo:
 			continue
 		var d := atacante.global_position.distance_to(admin.global_position)
 		if d < menor:

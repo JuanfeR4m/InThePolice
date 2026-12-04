@@ -91,8 +91,7 @@ func _aplicar_patada():
 			# Cada patada tumba al ciudadano y le resta vida (ver ciudadano.recibir_empujon_nocturno)
 			c.recibir_empujon_nocturno(pj.global_position)
 		else:
-			# A un peleador la pelea se detiene y sube la Ira "normal" (la de no atender),
-			# sin sumarle además la Ira por patada
+			# A un peleador no se le suma la Ira por patada: ya escala la pelea
 			var era_peleador: bool = c.es_peleador_en_curso()
 			if c.recibir_empujon(pj.global_position) and not era_peleador:
 				pateo_a_alguien = true
@@ -111,7 +110,7 @@ func _ciudadano_mas_cercano(es_noche) -> Ciudadano:
 	var menor = radio_patada
 	for nodo in get_tree().get_nodes_in_group("ciudadanos"):
 		var c = nodo as Ciudadano
-		if c == null or c.empujado or c.caido:
+		if c == null or c.empujado or c.caido or c.a_salvo:
 			continue
 		if c.es_administrativo and not (es_noche and empujar_administrativos):
 			continue

@@ -181,6 +181,8 @@ var _desde_empujon := Vector3.ZERO
 var _barra_vida: Node3D = null
 var _pips_vida: Array[MeshInstance3D] = []
 var _golpes_mostrados := -1
+var a_salvo := false
+var _punto_mask: Node3D = null
 
 @onready var modelo: Node3D = $Modelo
 
@@ -561,7 +563,7 @@ func _atacar_objetivo() -> void:
 	if _objetivo_policia != null:
 		_atacar_policia()
 		return
-	if not is_instance_valid(_objetivo_ataque) or _objetivo_ataque.caido:
+	if not is_instance_valid(_objetivo_ataque) or _objetivo_ataque.caido or _objetivo_ataque.a_salvo:
 		_salir_de_incidente()
 		return
 	# Si un policía lo toca, se calma (así se defiende a los verdes)
@@ -625,7 +627,6 @@ func recibir_empujon(desde: Vector3, tiempo: float = TIEMPO_CAIDO, fuerza: float
 		conservar_rol: bool = false) -> bool:
 	if empujado or caido:
 		return false
-	# Empujar a alguien que está peleando detiene la pelea (y cuenta como no atendida)
 	if es_peleador_en_curso():
 		incidente.detener_por_policia()
 	soltar()
@@ -678,7 +679,7 @@ func _irse_para_siempre() -> void:
 	_tiempo_alejarse = TIEMPO_IRSE
 	estado = Estado.HUYENDO
 
-## true si está peleando en una pelea que ya empezó (no mientras todavía camina hacia ella)
+## Solo cuenta si la pelea ya empezó
 func es_peleador_en_curso() -> bool:
 	return _rol == Rol.PELEADOR and is_instance_valid(incidente) \
 		and incidente.iniciado and not incidente.is_queued_for_deletion()
@@ -688,11 +689,13 @@ func puede_ser_agarrado() -> bool:
 		and ((incidente == null and _rol == Rol.NINGUNO) or es_peleador_en_curso())
 
 func ser_agarrado(policia: Node3D) -> void:
-	# Agarrar a alguien que está peleando detiene la pelea (y cuenta como no atendida)
 	if es_peleador_en_curso():
 		incidente.detener_por_policia()
 		_salir_de_incidente()
 	agarrado_por = policia
+	if es_administrativo and not a_salvo and not caido and _es_de_noche():
+		_apagar_punto_mask()
+		_punto_mask = PuntosMask.prender_mas_lejano(get_tree(), global_position)
 	# Policía y ciudadano no chocan entre sí mientras lo lleva: antes el policía empujaba
 	# al ciudadano contra sí mismo y se trababan (el ciudadano "se quedaba ahí")
 	if policia is PhysicsBody3D:
@@ -700,6 +703,7 @@ func ser_agarrado(policia: Node3D) -> void:
 		(policia as PhysicsBody3D).add_collision_exception_with(self)
 
 func soltar() -> void:
+	_apagar_punto_mask()
 	if is_instance_valid(agarrado_por) and agarrado_por is PhysicsBody3D:
 		remove_collision_exception_with(agarrado_por)
 		(agarrado_por as PhysicsBody3D).remove_collision_exception_with(self)
@@ -723,6 +727,34 @@ func _ser_llevado() -> void:
 	velocity.x = v.x
 	velocity.z = v.z
 	mirar(agarrado_por.global_position)
+	if is_instance_valid(_punto_mask) \
+			and _distancia_plana(_punto_mask.global_position) <= PuntosMask.RADIO_LLEGADA:
+		_llegar_a_salvo()
+
+func _llegar_a_salvo() -> void:
+	var punto := _punto_mask
+	_punto_mask = null
+	a_salvo = true
+	PuntosMask.marcar_refugio(punto)
+	_ancla = punto.global_position
+	_radio_paseo = PuntosMask.RADIO_PASEO
+	_destino_paseo = Vector3.INF
+	var inter = null
+	if is_instance_valid(agarrado_por):
+		inter = agarrado_por.get_node_or_null("Interactuar")
+	if inter != null and inter.agarrado == self:
+		inter.soltar_para_empujar()   # evita que lo vuelva a agarrar si sigue en E
+	else:
+		soltar()
+	_decir("¡A salvo!", COLOR_VIDA_LLENA, 1.8)
+
+func _apagar_punto_mask() -> void:
+	if is_instance_valid(_punto_mask):
+		PuntosMask.apagar(_punto_mask)
+	_punto_mask = null
+
+func _exit_tree() -> void:
+	_apagar_punto_mask()
 
 func _estar_caido(delta: float) -> void:
 	_tiempo_caido -= delta
@@ -755,7 +787,7 @@ func _animacion_caido() -> String:
 func recibir_golpe(cuanto := -1, _direccion := Vector3.ZERO) -> void:
 	if cuanto >= 0:
 		return
-	if caido or not es_administrativo:
+	if caido or a_salvo or not es_administrativo:
 		return
 	_golpes += 1
 	if _golpes >= GOLPES_PARA_CAER:
@@ -765,6 +797,7 @@ func recibir_golpe(cuanto := -1, _direccion := Vector3.ZERO) -> void:
 
 func _renunciar() -> void:
 	caido = true
+	_apagar_punto_mask()
 	remove_from_group("administrativos")
 	_salir_de_incidente()
 	_decir("¡RENUNCIO!", Color(1.0, 0.3, 0.3), 1.4)
