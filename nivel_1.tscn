@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cgs7fol8mkh7y"]
+
+[ext_resource type="PackedScene" uid="uid://cf5uitkpnnvgf" path="res://escenas/nivel_1.tscn" id="1_xi31o"]
+
+[node name="Nivel1" unique_id=1034632057 instance=ExtResource("1_xi31o")]
+
+[node name="GeneradorIncidentes" parent="." index="10" unique_id=1268650350]
+maximo_activos = 8
+modos_cooperativos = true
+intervalo_robo = 30.0
+tiempo_huida = 20.0
+conflictos_espontaneos = true
+distancia_pareja = 20.0
+intervalo_ataque_calmo = 7.0
+intervalo_ataque_furioso = 1.5
+atacantes_calmo = 1
+atacantes_furioso = 8
+probabilidad_atacar_policia = 0.5
+
+[editable path="ZonaA"]
