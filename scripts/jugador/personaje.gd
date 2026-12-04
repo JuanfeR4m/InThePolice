@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 enum Estado { QUIETO, CAMINAR, CORRER, RESOLVIENDO, ARRASTRANDO }
 const RAPIDEZ = [0.0, 4.0, 7.0, 0.5, 2.5]
+const RAPIDEZ_ARRASTRE_VERDE := 3.0
 const RADIO_AYUDA := 2.0
 const COLOR_GRIS := Color(0.5, 0.5, 0.5, 0.85)
 const COLOR_BRILLO := Color(1.0, 0.85, 0.3, 0.3)
@@ -55,6 +56,10 @@ func _ready():
 	var barra = BarraVidaJugador.new()
 	barra.name = "BarraVida"
 	add_child(barra)
+	var flecha = FlechaEntrega.new()
+	flecha.name = "FlechaEntrega"
+	flecha.jugador2 = sufijo == "2"
+	add_child(flecha)
 
 
 func _accion(base: String) -> String:
@@ -127,12 +132,20 @@ func _physics_process(delta):
 	var antes = estado
 	estado = elegir_estado()
 	if estado == Estado.RESOLVIENDO or estado == Estado.ARRASTRANDO:
-		multiplicador = RAPIDEZ[estado] / speed
+		multiplicador = _rapidez_maxima() / speed
 	else:
 		multiplicador = 1.0
 	if estado != antes:
 		print(name, " estado ", Estado.keys()[estado], " · rapidez máxima ", RAPIDEZ[estado], " m/s")
 	animar()
+
+
+func _rapidez_maxima() -> float:
+	if estado == Estado.ARRASTRANDO:
+		var inter = get_node_or_null("Interactuar")
+		if inter != null and is_instance_valid(inter.agarrado) and inter.agarrado.es_administrativo:
+			return RAPIDEZ_ARRASTRE_VERDE
+	return RAPIDEZ[estado]
 
 
 ## Un atacante empuja al policía (lo llama ciudadano.gd)

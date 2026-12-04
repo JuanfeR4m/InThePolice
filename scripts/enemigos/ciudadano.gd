@@ -748,6 +748,9 @@ func _llegar_a_salvo() -> void:
 		soltar()
 	_decir("¡A salvo!", COLOR_VIDA_LLENA, 1.8)
 
+func punto_entrega() -> Node3D:
+	return _punto_mask if is_instance_valid(_punto_mask) else null
+
 func _apagar_punto_mask() -> void:
 	if is_instance_valid(_punto_mask):
 		PuntosMask.apagar(_punto_mask)
