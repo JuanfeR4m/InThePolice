@@ -74,6 +74,8 @@ func _ready() -> void:
 	zona.monitoring = false
 
 func _process(delta: float) -> void:
+	if is_queued_for_deletion():
+		return
 	reloj_reclutar -= delta
 	if reloj_reclutar <= 0.0:
 		reloj_reclutar = INTERVALO_RECLUTAR
@@ -100,6 +102,14 @@ func _process(delta: float) -> void:
 		return
 	if cerca:
 		actualizar_aviso()
+
+## Un policía empujó o agarró a un peleador: la pelea se detiene de una vez, pero cuenta
+## como si no se hubiera atendido (sube la Ira igual que cuando escala por tiempo).
+func detener_por_policia() -> void:
+	if not iniciado or is_queued_for_deletion():
+		return
+	escalado.emit(self)
+	queue_free()
 
 func esta_mas_cerca(a: Node3D, b: Node3D) -> bool:
 	return a.global_position.distance_squared_to(global_position) < b.global_position.distance_squared_to(global_position)

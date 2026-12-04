@@ -625,6 +625,9 @@ func recibir_empujon(desde: Vector3, tiempo: float = TIEMPO_CAIDO, fuerza: float
 		conservar_rol: bool = false) -> bool:
 	if empujado or caido:
 		return false
+	# Empujar a alguien que está peleando detiene la pelea (y cuenta como no atendida)
+	if es_peleador_en_curso():
+		incidente.detener_por_policia()
 	soltar()
 	if not conservar_rol:
 		_salir_de_incidente()
@@ -675,11 +678,20 @@ func _irse_para_siempre() -> void:
 	_tiempo_alejarse = TIEMPO_IRSE
 	estado = Estado.HUYENDO
 
+## true si está peleando en una pelea que ya empezó (no mientras todavía camina hacia ella)
+func es_peleador_en_curso() -> bool:
+	return _rol == Rol.PELEADOR and is_instance_valid(incidente) \
+		and incidente.iniciado and not incidente.is_queued_for_deletion()
+
 func puede_ser_agarrado() -> bool:
 	return not is_instance_valid(agarrado_por) and not empujado and not caido \
-		and incidente == null and _rol == Rol.NINGUNO
+		and ((incidente == null and _rol == Rol.NINGUNO) or es_peleador_en_curso())
 
 func ser_agarrado(policia: Node3D) -> void:
+	# Agarrar a alguien que está peleando detiene la pelea (y cuenta como no atendida)
+	if es_peleador_en_curso():
+		incidente.detener_por_policia()
+		_salir_de_incidente()
 	agarrado_por = policia
 	# Policía y ciudadano no chocan entre sí mientras lo lleva: antes el policía empujaba
 	# al ciudadano contra sí mismo y se trababan (el ciudadano "se quedaba ahí")
