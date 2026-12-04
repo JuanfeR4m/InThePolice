@@ -1,7 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://djua2tix828p2"]
 
-[ext_resource type="Script" path="res://scripts/tutorial.gd" id="1_tuto"]
+[ext_resource type="Script" uid="uid://ckwnfso60pais" path="res://scripts/tutorial.gd" id="1_tuto"]
 
-[node name="Tutorial" type="Node"]
+[node name="Tutorial" type="Node" unique_id=1015266138]
 process_mode = 3
 script = ExtResource("1_tuto")

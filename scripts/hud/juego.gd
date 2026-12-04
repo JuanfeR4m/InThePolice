@@ -9,8 +9,6 @@ enum Fase { DIA, NOCHE, AMANECER }
 @export var duracion_dia := 100.0
 @export var duracion_noche := 80.0
 @export var duracion_amanecer := 15.0
-## Solo para probar: con esto activo, I sube la Ira y U la baja. Apagado en el juego normal
-## (antes la K bajaba la Ira, y K es también el disparo del jugador 2).
 @export var teclas_de_prueba := false
 
 var fase: Fase = Fase.DIA
@@ -19,7 +17,6 @@ var ira := 0.0
 var administrativos := 6
 var mensaje := ""
 
-## Segundos que lleva la partida (único reloj del juego)
 var transcurrido := 0.0
 var _terminada := false
 
