@@ -15,6 +15,10 @@ const FUERZA_EMPUJON := 9.0
 const FRENADO_EMPUJON := 14.0
 const RAPIDEZ_HUIDA := 5.5
 const TIEMPO_HUIDA := 3.0
+const GOLPES_PARA_IRSE := 2
+const ESPERA_MIN := 25.0
+const ESPERA_MAX := 40.0
+const LUGAR_OCULTO := Vector3(0.0, -200.0, 0.0)
 
 var cuerpo: CharacterBody3D
 var _material: StandardMaterial3D
@@ -23,11 +27,16 @@ var _empuje := Vector3.ZERO
 var _huyendo := false
 var _tiempo_huida := 0.0
 var _anim: AnimationPlayer
+var _golpes := 0
+var _debe_irse := false
+var _retirado := false
+var _origen := Vector3.ZERO
 
 
 func _ready() -> void:
 	cuerpo = get_parent() as CharacterBody3D
 	_anim = cuerpo.get_node_or_null("Modelo/AnimationPlayer") as AnimationPlayer
+	_origen = cuerpo.global_position
 
 
 ## true mientras el empujón lo tiene volando: el dueño no debe moverse ni atacar
@@ -47,17 +56,23 @@ func factor_velocidad() -> float:
 
 
 func empujar(desde: Vector3) -> void:
-	if _huyendo:
+	if _huyendo or _retirado:
 		return
 	var dir := cuerpo.global_position - desde
 	dir.y = 0.0
 	if dir.length() < 0.1:
 		dir = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	_empuje = dir.normalized() * FUERZA_EMPUJON
+	_golpes += 1
+	if _golpes >= GOLPES_PARA_IRSE:
+		_debe_irse = true
 
 
 ## Cae la noche: deja de hacer lo suyo y sale corriendo (luego desaparece)
 func despedirse() -> void:
+	if _retirado:
+		cuerpo.queue_free()
+		return
 	if _huyendo:
 		return
 	_huyendo = true
@@ -72,7 +87,7 @@ func despedirse() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if cuerpo == null:
+	if cuerpo == null or _retirado:
 		return
 	_actualizar_tinte()
 	if _huyendo:
@@ -84,12 +99,17 @@ func _physics_process(delta: float) -> void:
 		_empuje = _empuje.move_toward(Vector3.ZERO, FRENADO_EMPUJON * delta)
 	else:
 		_empuje = Vector3.ZERO
+		if _debe_irse:
+			despedirse()
 
 
 func _correr(delta: float) -> void:
 	_tiempo_huida -= delta
 	if _tiempo_huida <= 0.0:
-		cuerpo.queue_free()
+		if _debe_irse and not _es_de_noche():
+			_retirarse()
+		else:
+			cuerpo.queue_free()
 		return
 	# Se aleja del policía más cercano, sin salirse de la feria
 	var lejos := Vector3.ZERO
@@ -106,6 +126,40 @@ func _correr(delta: float) -> void:
 	cuerpo.look_at(cuerpo.global_position + dir, Vector3.UP)
 	cuerpo.move_and_collide(dir * RAPIDEZ_HUIDA * delta)
 	LimitesFeria.encerrar(cuerpo)
+
+
+func _retirarse() -> void:
+	_retirado = true
+	_huyendo = false
+	cuerpo.visible = false
+	cuerpo.global_position = LUGAR_OCULTO
+	cuerpo.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().create_timer(randf_range(ESPERA_MIN, ESPERA_MAX)).timeout.connect(_volver)
+
+
+func _volver() -> void:
+	if not is_instance_valid(cuerpo) or cuerpo.is_queued_for_deletion():
+		return
+	if _es_de_noche():
+		cuerpo.queue_free()
+		return
+	_golpes = 0
+	_debe_irse = false
+	_retirado = false
+	_empuje = Vector3.ZERO
+	cuerpo.velocity = Vector3.ZERO
+	cuerpo.global_position = _origen
+	cuerpo.visible = true
+	cuerpo.process_mode = Node.PROCESS_MODE_INHERIT
+	cuerpo.set_physics_process(true)
+
+
+func _es_de_noche() -> bool:
+	var ambiente := get_tree().get_first_node_in_group("ambiente_noche")
+	if ambiente != null and ambiente.get("activa") == true:
+		return true
+	var juego := get_tree().get_first_node_in_group("juego")
+	return juego != null and juego.es_noche()
 
 
 func _rabia() -> float:

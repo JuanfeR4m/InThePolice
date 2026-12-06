@@ -4,7 +4,6 @@ extends Node3D
 const COLOR := Color(0.37, 0.72, 0.55)
 
 var usos := 0
-var refugio := false
 
 var _disco: MeshInstance3D
 var _luz: OmniLight3D
@@ -57,11 +56,14 @@ func _es_de_noche() -> bool:
 
 
 func _process(delta: float) -> void:
-	visible = (usos > 0 or refugio) and _es_de_noche()
+	if not _es_de_noche():
+		usos = 0
+		visible = false
+		return
+	visible = usos > 0
 	if not visible:
 		return
 	_tiempo += delta
 	var latido := sin(_tiempo * 4.0)
 	_disco.scale = Vector3(1.0 + 0.05 * latido, 1.0, 1.0 + 0.05 * latido)
-	var base := 2.2 if usos > 0 else 1.2
-	_luz.light_energy = base + 0.5 * latido
+	_luz.light_energy = 2.2 + 0.5 * latido

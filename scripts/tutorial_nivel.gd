@@ -51,7 +51,7 @@ const CONTROLES := {
 
 const NOMBRES_TECLA := {
 	"Left": "←", "Right": "→", "Up": "↑", "Down": "↓",
-	"Kp Add": "+", "Kp Enter": "Enter (num)", "Space": "Espacio",
+	"Semicolon": "Ñ", "Kp Enter": "Enter (num)", "Space": "Espacio",
 }
 
 const T_MOVER := ["Mover", ["move_up1", "move_left1", "move_down1", "move_right1"], ["move_up2", "move_left2", "move_down2", "move_right2"]]

@@ -735,7 +735,7 @@ func _llegar_a_salvo() -> void:
 	var punto := _punto_mask
 	_punto_mask = null
 	a_salvo = true
-	PuntosMask.marcar_refugio(punto)
+	PuntosMask.apagar(punto)
 	_ancla = punto.global_position
 	_radio_paseo = PuntosMask.RADIO_PASEO
 	_destino_paseo = Vector3.INF

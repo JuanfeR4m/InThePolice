@@ -69,14 +69,6 @@ static func apagar(punto: Node3D) -> void:
 	faro.usos = maxi(faro.usos - 1, 0)
 
 
-static func marcar_refugio(punto: Node3D) -> void:
-	if not is_instance_valid(punto):
-		return
-	var faro := _faro(punto)
-	faro.usos = maxi(faro.usos - 1, 0)
-	faro.refugio = true
-
-
 static func _faro(punto: Node3D) -> FaroMask:
 	var faro := punto.get_node_or_null("FaroMask") as FaroMask
 	if faro == null:

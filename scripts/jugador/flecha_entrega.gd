@@ -1,7 +1,8 @@
 class_name FlechaEntrega
 extends Node3D
 
-const DISTANCIA := 2.0
+const DISTANCIA := 2.6
+const ESCALA := 2.0
 const ALTURA := 0.15
 const COLOR_J1 := Color(0.98, 0.63, 0.05)
 const COLOR_J2 := Color(0.55, 0.92, 0.12)
@@ -16,6 +17,7 @@ var _tiempo := 0.0
 
 func _ready() -> void:
 	top_level = true
+	scale = Vector3.ONE * ESCALA
 	_policia = get_parent()
 	_interactuar = _policia.get_node_or_null("Interactuar")
 	add_child(_crear(0.07, COLOR_BORDE, 1))
