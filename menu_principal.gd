@@ -19,7 +19,7 @@ const MEZCLA_ANIMACION := 0.3
 @export_range(0.1, 2.0, 0.05) var velocidad_animacion := 0.4
 
 # Elige aquí la ESCENA del tutorial (el .tscn, NO el .gd) desde el inspector
-@export_file("*.tscn") var escena_tutorial := "res://escenas/escenario/tutorial_nivel.tscn"
+@export_file("*.tscn") var escena_tutorial := "res://escenas/nivel_0.tscn"
 
 @export_group("Canvas")
 @export var ajustar_canvas := true

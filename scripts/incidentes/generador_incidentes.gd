@@ -54,6 +54,8 @@ const DISTANCIA_ENTRE_INCIDENTES := 8.0
 @export_range(0.0, 1.0) var probabilidad_atacar_policia := 0.5
 
 var ira := 0
+var resueltos := 0
+var escalados := 0
 var reloj_ataque := 4.0
 var ocupados := {}
 var reloj_robo := 30.0
@@ -273,9 +275,11 @@ func limpiar_ocupados() -> void:
 			ocupados.erase(llave)
 
 func _on_incidente_resuelto(_incidente: IncidentePresionado) -> void:
+	resueltos += 1
 	cambiar_ira(-IRA_RESUELTO)
 
 func _on_incidente_escalado(_incidente: IncidentePresionado) -> void:
+	escalados += 1
 	cambiar_ira(IRA_ESCALADO)
 
 func cambiar_ira(cantidad: int) -> void:

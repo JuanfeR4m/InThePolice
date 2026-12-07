@@ -3,6 +3,7 @@ extends Node
 
 signal tiempo_agotado
 signal ira_llena
+signal fase_cambio(nueva_fase: int)
 
 enum Fase { DIA, NOCHE, AMANECER }
 
@@ -53,6 +54,7 @@ func _physics_process(delta: float) -> void:
 
 	if fase != antes:
 		mensaje = "Cae la noche" if fase == Fase.NOCHE else "Amanece"
+		fase_cambio.emit(fase)
 
 	_procesar_teclas_prueba(delta)
 	_evaluar_condiciones_fin()

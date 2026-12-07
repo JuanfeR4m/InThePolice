@@ -2,7 +2,7 @@ extends Node
 
 enum Estado { JUGANDO, GANO, PERDIO }
 
-const PANTALLA_FIN := preload("res://scripts/mundo/fin_partida.gd")
+const PANTALLA_FIN := preload("res://escenas/hud/fin_partida.tscn")
 const ESCENA_MENU := "res://escenas/main.tscn"
 
 const MINIMO_SALVADOS := 3
@@ -181,7 +181,7 @@ func _sonido_fin():
 
 func _mostrar_pantalla(usado):
 	var j = _juego()
-	var pantalla = PANTALLA_FIN.new()
+	var pantalla = PANTALLA_FIN.instantiate()
 	pantalla.configurar({
 		"gano": estado == Estado.GANO,
 		"motivo": motivo_fin,
@@ -189,6 +189,9 @@ func _mostrar_pantalla(usado):
 		"total_administrativos": TOTAL_ADMINISTRATIVOS,
 		"tiempo_usado": usado,
 		"mejor_tiempo": mejor,
+		"resueltos": generador_incidentes.resueltos if generador_incidentes != null else 0,
+		"escalados": generador_incidentes.escalados if generador_incidentes != null else 0,
+		"intentos": intentos,
 	})
 	pantalla.reintentar.connect(reiniciar)
 	pantalla.ir_al_menu.connect(volver_al_menu)

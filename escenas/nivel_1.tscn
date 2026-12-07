@@ -2,9 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://bss3wrijjf7fg" path="res://escenas/personajes/personaje.tscn" id="1_bvwj0"]
 [ext_resource type="PackedScene" uid="uid://bpoe64ckmnffe" path="res://escenas/entorno/camera_3d.tscn" id="2_0lcy5"]
-[ext_resource type="PackedScene" uid="uid://cjqripveonc8u" path="res://escenas/personajes/guardia.tscn" id="4_lnmr5"]
 [ext_resource type="PackedScene" uid="uid://biyljgujvggl4" path="res://escenas/zonas/zona_b.tscn" id="5_biv72"]
-[ext_resource type="PackedScene" uid="uid://c3vrf7k4qf5i5" path="res://escenas/personajes/manifestante.tscn" id="6_8he2b"]
 [ext_resource type="Script" uid="uid://b33i6k8jqj7f8" path="res://scripts/partida.gd" id="7_wh2m3"]
 [ext_resource type="PackedScene" uid="uid://bts8qwxctvwti" path="res://escenas/zonas/zona_a.tscn" id="8_7562m"]
 [ext_resource type="PackedScene" uid="uid://cikptugflnihk" path="res://escenas/incidentes/generador_incidentes.tscn" id="10_622t7"]
@@ -14,6 +12,8 @@
 [ext_resource type="Script" uid="uid://dudnny6yffb8" path="res://scripts/audio_partida.gd" id="15_2sgaa"]
 [ext_resource type="PackedScene" uid="uid://b3wbnxop6qmv6" path="res://escenas/hud/hud_partida.tscn" id="16_lgf0p"]
 [ext_resource type="PackedScene" path="res://escenas/entorno/ambiente_noche.tscn" id="17_c6c8x"]
+[ext_resource type="Script" uid="uid://8o7jotjjusln" path="res://escenas/transicion_noche.gd" id="24_7562m"]
+[ext_resource type="VideoStream" uid="uid://cvcukd2isiedx" path="res://assets/transicion_noche.ogv" id="25_iatsr"]
 [ext_resource type="PackedScene" uid="uid://d0a0hjgfxvigx" path="res://escenas/personajes/ciudadano_borracho.tscn" id="ciud_borracho"]
 [ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_conflictivo.tscn" id="ciud_conflictivo"]
 [ext_resource type="PackedScene" path="res://escenas/personajes/ciudadano_curioso.tscn" id="ciud_curioso"]
@@ -50,14 +50,7 @@ shadow_enabled = true
 [node name="Camera3D" parent="." unique_id=1147277627 instance=ExtResource("2_0lcy5")]
 transform = Transform3D(1, 0, 0, 0, 0.8191518, 0.5735763, 0, -0.5735763, 0.8191518, 0, 5, 7)
 
-[node name="Guardia" parent="." unique_id=1604311321 instance=ExtResource("4_lnmr5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5)
-rango_vision = 4.0
-
 [node name="ZonaB" parent="." unique_id=1052851359 instance=ExtResource("5_biv72")]
-
-[node name="Manifestante" parent="." unique_id=1403517617 instance=ExtResource("6_8he2b")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6)
 
 [node name="Partida" type="Node" parent="." unique_id=1240064146 node_paths=PackedStringArray("sistema_sol") groups=["partida"]]
 process_mode = 3
@@ -194,11 +187,14 @@ gizmo_extents = 1.0
 [node name="Centro" type="Marker3D" parent="." unique_id=360746727]
 
 [node name="AmbienteNoche" parent="." unique_id=1646390021 instance=ExtResource("17_c6c8x")]
-vista_previa = true
 
 [node name="Node2D" type="Node2D" parent="." unique_id=437779903]
 
 [node name="HUD" parent="." unique_id=1290018793 instance=ExtResource("16_lgf0p")]
+
+[node name="TransicionNoche" type="CanvasLayer" parent="." unique_id=1963502563]
+script = ExtResource("24_7562m")
+video = ExtResource("25_iatsr")
 
 [connection signal="timeout" from="GeneradorCiudadanos/Timer" to="GeneradorCiudadanos" method="_on_timer_timeout"]
 
