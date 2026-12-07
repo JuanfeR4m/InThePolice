@@ -28,12 +28,13 @@ func _process(delta: float) -> void:
 	if luz_variable != null:
 		var v := clampf(variable, 0.0, 1.0)
 		luz_variable.light_color = color_bajo.lerp(color_alto, v)
-		var deseada := 1.0 + 3.0 * v
+		var deseada := (1.0 + 3.0 * v) * SistemaSol.luz_de_noche(get_tree())
 		luz_variable.light_energy = decaer(luz_variable.light_energy, deseada, k_variable, delta)
+		luz_variable.visible = luz_variable.light_energy > 0.02
 
 func _on_evento(posicion: Vector3) -> void:
 	luz_evento.global_position = posicion + Vector3.UP * 1.5
-	luz_evento.light_energy = pico_destello
+	luz_evento.light_energy = pico_destello * SistemaSol.luz_de_noche(get_tree())
 
 static func decaer(actual: float, base: float, k: float, dt: float) -> float:
 	var alpha := 1.0 - exp(-k * dt)

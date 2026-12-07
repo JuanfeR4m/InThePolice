@@ -1,5 +1,8 @@
 extends Node
 @export_enum("Personaje", "Centro de la cámara", "Mouse") var desde = 0
+## Prototipo de golpe de prueba (un rayo corto que le quita vida a lo que toque).
+## Déjalo en true para que el golpe funcione (jugador 1: Q, jugador 2: K); en false se apaga.
+@export var activo = true
 @export var tecla = "disparar"
 @export var alcance = 20.0
 @onready var pj = get_parent()
@@ -10,6 +13,8 @@ var origen = Vector3.ZERO # de dónde sale el rayo
 var espera = 0.0
 
 func _physics_process(delta):
+	if not activo:
+		return
 	espera -= delta
 	if Input.is_action_pressed(tecla) and espera <= 0.001:
 		espera = cadencia

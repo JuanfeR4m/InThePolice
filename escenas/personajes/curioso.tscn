@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://bh28uvixpvqmg"]
+[gd_scene format=3 uid="uid://255vlv8eqpnk"]
 
-[ext_resource type="Script" uid="uid://dh6c1kv407v3u" path="res://scripts/enemigos/curioso.gd" id="1_qpekf"]
+[ext_resource type="Script" path="res://scripts/enemigos/curioso.gd" id="1_qpekf"]
 [ext_resource type="PackedScene" uid="uid://35hwdhmmevhu" path="res://assets/modelos_kenney/GLB format/character-male-e.glb" id="2_86n26"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8w0r3"]
