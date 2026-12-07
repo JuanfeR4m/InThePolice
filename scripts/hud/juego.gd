@@ -53,7 +53,6 @@ func _physics_process(delta: float) -> void:
 		fase = Fase.AMANECER
 
 	if fase != antes:
-		mensaje = "Cae la noche" if fase == Fase.NOCHE else "Amanece"
 		fase_cambio.emit(fase)
 
 	_procesar_teclas_prueba(delta)
