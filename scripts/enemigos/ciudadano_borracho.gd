@@ -20,7 +20,7 @@ func _comportamiento_idle() -> void:
 		_direccion = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
 		if randf() < 0.25:
 			_descansa_hasta = ahora + tiempo_descanso
-	_tambalear(global_position + _direccion)
+	_tambalear(global_position + _direccion * 3.0)
 
 func _al_atascarse() -> void:
 	super()
@@ -40,7 +40,9 @@ func reaccionar_a_evento(evento: EventoTipo, punto_evento: Vector3) -> void:
 		_tambalear(punto_evento)
 
 func _tambalear(destino: Vector3) -> void:
-	var lado := global_transform.basis.x * sin(_ahora() * 3.0) * intensidad_tambaleo
+	var al_frente := destino - global_position
+	al_frente.y = 0.0
+	var lado := al_frente.cross(Vector3.UP).normalized() * sin(_ahora() * 3.0) * intensidad_tambaleo
 	mover_hacia(destino + lado, velocidad_caminar * 0.6)
 
 func _animacion_por_estado() -> String:

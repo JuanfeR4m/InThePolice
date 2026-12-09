@@ -24,6 +24,7 @@ func _comportamiento_idle() -> void:
 func _al_atascarse() -> void:
 	super()
 	_puesto_protesta = Vector3.INF   # elige otro sitio
+	rumbo = randf() * TAU
 
 func _reaccionar_al_jugador() -> void:
 	# No huye: se queda y encara al policía

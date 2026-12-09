@@ -16,11 +16,23 @@ const DIST_LLEGADA_BLOQUEADO := 2.0
 ## Un policía que toca al ladrón a esta distancia (m) lo atrapa
 const RADIO_CAPTURA := 1.4
 ## Si quiere moverse y casi no avanza durante este tiempo (s), se considera atascado
-const TIEMPO_ATASCADO := 1.2
+const TIEMPO_ATASCADO := 0.8
+const TIEMPO_ESCAPE := 1.5
+const MARGEN_PARED := 1.5
+const TIEMPO_MIN_ANIM := 0.3
+const SUAVIDAD_VELOCIDAD := 8.0
+const VELOCIDAD_GIRO := 12.0
 const COLOR_LADRON := Color(0.95, 0.15, 0.15)
 ## Margen (m) extra sobre `limite_feria` hasta donde puede llegar quien ya está adentro
 ## (la cerca está a 15 m del centro y el límite es 13: así nadie atraviesa la cerca)
 const MARGEN_FERIA := 1.0
+## Huida inteligente (evita que se queden atorados en esquinas y contra la cerca)
+const DIRECCIONES_HUIDA := 16
+const DIST_HUIDA := 6.0
+## A menos de esta distancia (m) de la cerca se considera que está "en el borde"
+const MARGEN_BORDE := 3.0
+## Cada cuánto (s) recalcula hacia dónde huir (así no cambia de idea a cada frame)
+const REVISION_HUIDA := 0.35
 ## Contorno verde brillante de los ciudadanos que hay que defender de noche
 const SHADER_CONTORNO := preload("res://shaders/contorno_defender.gdshader")
 ## Ataque nocturno a los administrativos (los verdes)
@@ -173,6 +185,12 @@ var agarrado_por: Node3D = null
 var _impulso := Vector3.ZERO
 var _tiempo_caido := 0.0
 var _anim_caida := ""
+var _vel_suave := 0.0
+var _anim_desde := 0.0
+var _atascos_seguidos := 0
+var _ultimo_atasco := -100.0
+var _escape_hasta := 0.0
+var _punto_escape := Vector3.ZERO
 var _objetivo_policia: Node3D = null    # si no es null, este atacante va por un policía
 var _empujones := 0
 var _derrotado := false                 # ya aguantó todos los empujones: al levantarse se va
@@ -183,6 +201,10 @@ var _pips_vida: Array[MeshInstance3D] = []
 var _golpes_mostrados := -1
 var a_salvo := false
 var _punto_mask: Node3D = null
+var _destino_huida := Vector3.INF
+var _prox_revision_huida := 0.0
+var _origen_alejarse := Vector3.ZERO
+var _dist_alejarse := 14.0
 
 @onready var modelo: Node3D = $Modelo
 
@@ -255,6 +277,8 @@ func _physics_process(delta: float) -> void:
 
 	var pedida := Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
+	var real := get_real_velocity()
+	_vel_suave = lerpf(_vel_suave, Vector2(real.x, real.z).length(), 1.0 - exp(-SUAVIDAD_VELOCIDAD * delta))
 	_encerrar_en_feria()
 	if not is_instance_valid(agarrado_por):
 		_revisar_atasco(delta, pedida)   # llevado a cuestas no cuenta como atasco
@@ -323,22 +347,10 @@ func _huir_como_ladron(delta: float) -> void:
 		_punto_huida = _elegir_punto_de_huida(policia)
 	mover_hacia(_punto_huida, velocidad_correr)
 
-## Elige hacia dónde correr: el punto (dentro de la feria) más lejos del policía más cercano
+## Elige hacia dónde correr: lejos del policía más cercano, sin meterse en esquinas
 func _elegir_punto_de_huida(policia: Node3D) -> Vector3:
 	var desde := policia.global_position if policia != null else _ancla
-	var mejor := global_position
-	var mejor_d := -1.0
-	var base := randf() * TAU
-	for i in 12:
-		var ang := base + TAU * i / 12.0
-		var p := global_position + Vector3(cos(ang), 0.0, sin(ang)) * 7.0
-		p.x = clampf(p.x, centro_feria.x - limite_feria, centro_feria.x + limite_feria)
-		p.z = clampf(p.z, centro_feria.z - limite_feria, centro_feria.z + limite_feria)
-		var d := Vector2(p.x - desde.x, p.z - desde.z).length()
-		if d > mejor_d:
-			mejor_d = d
-			mejor = p
-	return _sobre_malla(mejor)
+	return _punto_de_huida(desde, 7.0)
 
 func _policia_mas_cercano() -> Node3D:
 	var mejor: Node3D = null
@@ -422,7 +434,9 @@ func alejarse_de(punto: Vector3, distancia: float = 14.0) -> void:
 	if dir.length() < 0.1:
 		dir = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	_rol = Rol.ALEJANDOSE
-	_punto_alejarse = global_position + dir.normalized() * distancia
+	_origen_alejarse = punto
+	_dist_alejarse = distancia
+	_punto_alejarse = _punto_de_huida(punto, distancia)
 	_tiempo_alejarse = 8.0
 	estado = Estado.HUYENDO
 
@@ -640,7 +654,7 @@ func recibir_empujon(desde: Vector3, tiempo: float = TIEMPO_CAIDO, fuerza: float
 	if _impulso.length() < 0.1:
 		_impulso = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	_impulso = _impulso.normalized() * fuerza
-	mirar(desde)
+	mirar(desde, true)
 	return true
 
 ## Patada de un policía de noche (la llama fuerza.gd). Le puede pasar a cualquiera.
@@ -675,7 +689,9 @@ func _irse_para_siempre() -> void:
 		dir = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	_rol = Rol.ALEJANDOSE
 	_se_va_para_siempre = true
-	_punto_alejarse = _sobre_malla(_punto_en_feria(global_position + dir.normalized() * 30.0))
+	_origen_alejarse = _desde_empujon
+	_dist_alejarse = 12.0
+	_punto_alejarse = _punto_de_huida(_desde_empujon, _dist_alejarse)
 	_tiempo_alejarse = TIEMPO_IRSE
 	estado = Estado.HUYENDO
 
@@ -862,6 +878,10 @@ func _actualizar_animacion() -> void:
 		else:
 			nombre = "idle"
 	if anim.has_animation(nombre) and anim.current_animation != nombre:
+		var ahora := _ahora()
+		if anim.current_animation != "" and ahora - _anim_desde < TIEMPO_MIN_ANIM:
+			return
+		_anim_desde = ahora
 		anim.play(nombre, 0.15)
 
 ## Cambia de golpe cada tanto mientras pelea ("" si el modelo no tiene animaciones de ataque)
@@ -874,7 +894,7 @@ func _animacion_golpe() -> String:
 	return _anim_golpe
 
 func _velocidad_horizontal() -> float:
-	return Vector2(velocity.x, velocity.z).length()
+	return _vel_suave
 
 
 # ---------- Barra de vida de los administrativos (se ve de noche) ----------
@@ -1011,8 +1031,9 @@ func _punto_en_feria(punto: Vector3) -> Vector3:
 func _limitar_a_feria(punto: Vector3) -> Vector3:
 	if not viene_de_afuera or not _adentro:
 		return punto
-	punto.x = clampf(punto.x, centro_feria.x - limite_feria, centro_feria.x + limite_feria)
-	punto.z = clampf(punto.z, centro_feria.z - limite_feria, centro_feria.z + limite_feria)
+	var l := limite_feria - MARGEN_PARED
+	punto.x = clampf(punto.x, centro_feria.x - l, centro_feria.x + l)
+	punto.z = clampf(punto.z, centro_feria.z - l, centro_feria.z + l)
 	return punto
 
 
@@ -1052,6 +1073,18 @@ func _revisar_atasco(delta: float, pedida: float) -> void:
 
 ## Los hijos pueden sobrescribirlo (llamando a super()) para elegir otra cosa que hacer.
 func _al_atascarse() -> void:
+	var ahora := _ahora()
+	_atascos_seguidos = _atascos_seguidos + 1 if ahora - _ultimo_atasco < 8.0 else 1
+	_ultimo_atasco = ahora
+	var en_borde := _holgura_borde(global_position) < MARGEN_BORDE
+	var libre_de_rol := _rol == Rol.NINGUNO or _rol == Rol.ALEJANDOSE
+	# Contra la cerca o en una esquina sale al primer atasco (el ladrón también); en otro sitio, al segundo
+	if libre_de_rol and ((en_borde and _dentro_de_feria(global_position)) or (_atascos_seguidos >= 2 and not es_ladron)):
+		_punto_escape = _sobre_malla(_punto_de_salida_de_borde())
+		_escape_hasta = ahora + TIEMPO_ESCAPE
+		_destino_huida = Vector3.INF
+		if _rol == Rol.ALEJANDOSE:
+			_punto_alejarse = _punto_de_huida(_origen_alejarse, _dist_alejarse)
 	_ultimo_destino = Vector3.INF   # fuerza ruta nueva
 	_prox_ruta = 0.0
 	_destino_paseo = Vector3.INF    # y paseo nuevo
@@ -1071,11 +1104,14 @@ func _evento_cerca(punto_evento: Vector3) -> bool:
 	return global_position.distance_to(punto_evento) <= rango_evento
 
 func mover_hacia(destino: Vector3, vel: float) -> void:
+	if _ahora() < _escape_hasta:
+		destino = _punto_escape
 	destino = _limitar_a_feria(destino)
 	var meta := destino
 	if _agente != null and _hay_malla():
 		var ahora := _ahora()
-		if ahora >= _prox_ruta or destino.distance_to(_ultimo_destino) > 1.0:
+		var cambio := destino.distance_to(_ultimo_destino)
+		if cambio > 1.0 or (ahora >= _prox_ruta and (cambio > 0.05 or _agente.is_navigation_finished())):
 			_prox_ruta = ahora + 0.3
 			_ultimo_destino = destino
 			_agente.target_position = destino
@@ -1150,8 +1186,9 @@ func _pasear() -> void:
 		var p := _ancla + Vector3(cos(ang), 0.0, sin(ang)) * sqrt(randf()) * _radio_paseo
 		if viene_de_afuera:
 			# no se sale del cercado (el paseo puede asomarse más allá de las cercas)
-			p.x = clampf(p.x, centro_feria.x - limite_feria, centro_feria.x + limite_feria)
-			p.z = clampf(p.z, centro_feria.z - limite_feria, centro_feria.z + limite_feria)
+			var l := limite_feria - MARGEN_PARED
+			p.x = clampf(p.x, centro_feria.x - l, centro_feria.x + l)
+			p.z = clampf(p.z, centro_feria.z - l, centro_feria.z + l)
 		# Sobre la malla: ~1 de cada 4 puntos al azar cae en un hueco (puesto, banca, atracción)
 		_destino_paseo = _sobre_malla(p)
 	var falta := Vector2(global_position.x - _destino_paseo.x, global_position.z - _destino_paseo.z).length()
@@ -1162,11 +1199,84 @@ func _pasear() -> void:
 		estado = Estado.IDLE
 
 func huir_de(punto_evento: Vector3, vel: float) -> void:
-	var dir := global_position - punto_evento
-	dir.y = 0.0
-	mover_hacia(_sobre_malla(global_position + dir.normalized() * 5.0), vel)
+	var ahora := _ahora()
+	if _destino_huida == Vector3.INF or ahora >= _prox_revision_huida or _distancia_plana(_destino_huida) < 1.0:
+		_prox_revision_huida = ahora + REVISION_HUIDA
+		_destino_huida = _punto_de_huida(punto_evento, DIST_HUIDA)
+	mover_hacia(_destino_huida, vel)
 
-func mirar(blanco: Vector3) -> void:
-	var p := Vector3(blanco.x, global_position.y, blanco.z)
-	if p.distance_to(global_position) > 0.01:
-		look_at(p, Vector3.UP)
+## Distancia (m) de `punto` a la cerca más cercana. Valores bajos = pegado a la cerca; en una
+## esquina las dos distancias son bajas, por eso se toma la menor.
+func _holgura_borde(punto: Vector3) -> float:
+	var l := limite_feria + MARGEN_FERIA
+	var hx := l - absf(punto.x - centro_feria.x)
+	var hz := l - absf(punto.z - centro_feria.z)
+	return minf(hx, hz)
+
+## Punto del que alejarse de la cerca: hacia el centro, pero deslizándose por el lado libre
+## (en una esquina ir recto al centro lo dejaba empujando la misma pared).
+func _punto_de_salida_de_borde() -> Vector3:
+	var hacia := centro_feria - global_position
+	hacia.y = 0.0
+	if hacia.length() < 0.1:
+		return global_position
+	var lado := hacia.normalized().rotated(Vector3.UP, deg_to_rad(40.0 * (1.0 if randf() < 0.5 else -1.0)))
+	return _limitar_a_feria(global_position + lado * 6.0)
+
+## Elige un punto de huida lejos de `amenaza` probando varias direcciones. A diferencia de ir en
+## línea recta, descarta las que acaban en una esquina o contra la cerca, o que pasan pegadas a
+## la amenaza. `distancia` = qué tan lejos mira cada intento.
+func _punto_de_huida(amenaza: Vector3, distancia: float) -> Vector3:
+	var amenaza_plana := Vector2(amenaza.x, amenaza.z)
+	var pos_plana := Vector2(global_position.x, global_position.z)
+	var rumbo_actual := Vector2.ZERO
+	if _destino_huida != Vector3.INF:
+		rumbo_actual = (Vector2(_destino_huida.x, _destino_huida.z) - pos_plana).normalized()
+	var mejor := global_position
+	var mejor_puntaje := -INF
+	var base := atan2(global_position.z - amenaza.z, global_position.x - amenaza.x)
+	for i in DIRECCIONES_HUIDA:
+		var ang := base + TAU * i / float(DIRECCIONES_HUIDA)
+		var dir := Vector3(cos(ang), 0.0, sin(ang))
+		var p := global_position + dir * distancia
+		if _dentro_de_feria(global_position):
+			p = _limitar_a_feria(_punto_en_feria(p))
+		p = _sobre_malla(p)
+		var p_plano := Vector2(p.x, p.z)
+		var recorrido := pos_plana.distance_to(p_plano)
+		if recorrido < distancia * 0.4:
+			continue   # el borde lo aplastó: por ahí casi no avanza
+		var puntaje := p_plano.distance_to(amenaza_plana)
+		# Prefiere sitios con espacio alrededor (esquinas y paredes restan)
+		puntaje += 1.5 * clampf(_holgura_borde(p), 0.0, 5.0)
+		# No pasar pegado a la amenaza (a menos que no haya otra salida)
+		var cerca := _distancia_segmento(amenaza_plana, pos_plana, p_plano)
+		if cerca < 1.5:
+			puntaje -= (1.5 - cerca) * 8.0
+		# Mantener el rumbo anterior evita que dude de izquierda a derecha
+		if rumbo_actual != Vector2.ZERO:
+			puntaje += 1.0 * (p_plano - pos_plana).normalized().dot(rumbo_actual)
+		if puntaje > mejor_puntaje:
+			mejor_puntaje = puntaje
+			mejor = p
+	return mejor
+
+## Distancia de `punto` al segmento a-b (en el plano)
+func _distancia_segmento(punto: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var largo2 := ab.length_squared()
+	if largo2 < 0.0001:
+		return punto.distance_to(a)
+	var t := clampf((punto - a).dot(ab) / largo2, 0.0, 1.0)
+	return punto.distance_to(a + ab * t)
+
+func mirar(blanco: Vector3, instantaneo := false) -> void:
+	var dir := blanco - global_position
+	dir.y = 0.0
+	if dir.length() <= 0.01:
+		return
+	var giro := atan2(-dir.x, -dir.z)
+	if instantaneo:
+		global_rotation.y = giro
+	else:
+		global_rotation.y = lerp_angle(global_rotation.y, giro, 1.0 - exp(-VELOCIDAD_GIRO * get_physics_process_delta_time()))
